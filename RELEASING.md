@@ -1,69 +1,62 @@
 # Releasing Ricochet Game Capture
 
-Releases are built in the cloud by GitHub Actions (`.github/workflows/release.yml`).
-Every release automatically gets:
+Releases are built on your own PC with `release.ps1` and published to GitHub Releases.
+No secrets are stored anywhere: Unity uses your local license and GitHub uses your `gh` login.
+
+Every release contains:
 
 | File | What it is |
 |---|---|
 | `RicochetGameCapture-<version>-Windows-Setup.exe` | Windows installer (per-user by default, upgrades in place, keeps settings) |
 | `RicochetGameCapture-<version>-Windows-Portable.zip` | Windows build without installing |
 | `RicochetGameCapture-<version>-Linux-x86_64.tar.gz` | Linux build (x86_64) |
-| `SHA256SUMS.txt` | Checksums for all of the above |
+| `SHA256SUMS.txt` | Checksums for the three files above |
 
-The workflow will not publish a release without the installer.
+The script refuses to publish unless all of them, including the installer, were built.
 
 ## Publishing a release
 
-```powershell
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-Or open **Actions → Release → Run workflow** and type a tag (it is created on the selected branch).
-The version (`0.1.0`) is written into the build, so the in-app update checker compares against it.
-Tags with a suffix such as `v0.2.0-beta.1` are published as pre-releases.
-
-## One-time setup: Unity license secrets
-
-The cloud build needs a Unity license. The workflow stops right away with a clear error if these are missing.
-
-**1. Create the license file (Unity Personal).** Unity Hub 3 does not create it on its own:
-open **Unity Hub → Preferences (gear) → Licenses → Add → Get a free personal license**.
-This writes `C:\ProgramData\Unity\Unity_lic.ulf`.
-
-**2. Add the secrets** (each `gh secret set NAME` prompts for the value, so it stays out of your shell history):
+Close the project in the Unity Editor, then from the repository folder:
 
 ```powershell
-Get-Content -Raw "C:\ProgramData\Unity\Unity_lic.ulf" | gh secret set UNITY_LICENSE
-gh secret set UNITY_EMAIL
-gh secret set UNITY_PASSWORD
+.\release.ps1 -Version 0.1.0
 ```
 
-Or add them under **Settings → Secrets and variables → Actions**:
+It will:
 
-| Secret | Value |
+1. Check your tools, that you are on an up-to-date, clean `main`, and that the version is new
+2. Build Windows and Linux with Unity, with the version stamped in (the in-app update checker uses it)
+3. Package the zip and tar.gz and build the installer
+4. Commit the version bump (`Release v0.1.0`), push it, tag `v0.1.0`
+5. Create the GitHub Release with all files and auto-generated notes
+
+Useful options:
+
+| Option | Effect |
 |---|---|
-| `UNITY_LICENSE` | Contents of `Unity_lic.ulf` |
-| `UNITY_EMAIL` | Your Unity account email |
-| `UNITY_PASSWORD` | Your Unity account password |
+| `-DryRun` | Build and package only. Nothing is committed, pushed or published. Files land in `Build\Release\dist`. |
+| `-Draft` | Publish as a draft you can review and publish on GitHub. |
+| `-Force` | Reuse a tag that already exists on GitHub without a release (it is moved to the release commit). |
+| `-SkipBuild` | Reuse the files already in `Build\Release\dist` for this version (e.g. after a network error while publishing). |
 
-Unity Plus/Pro: use `UNITY_SERIAL` (your serial key) instead of `UNITY_LICENSE`.
-GameCI's guide: <https://github.com/game-ci/documentation/blob/main/docs/03-github/02-activation.mdx>.
+Versions with a suffix such as `0.2.0-beta.1` are published as pre-releases.
 
-**3. Retry a failed release.** A tag runs the workflow file as it was at that commit, so after fixing
-things either push a new tag (`v0.1.1`), or move the existing one to the latest commit:
+## One-time setup
+
+| Tool | How to get it |
+|---|---|
+| Unity 6000.7.0f1 + **Linux Build Support (Mono)** | Unity Hub → Installs → 6000.7.0f1 → gear → Add modules |
+| Inno Setup 6 | `winget install JRSoftware.InnoSetup` |
+| GitHub CLI, logged in | `winget install GitHub.cli`, then `gh auth login` |
+| Python launcher (`py`) | Comes with Python from python.org (used to package the Linux tarball with the right permissions) |
+
+## Building the installer by itself
+
+Build the Windows player (menu **RGC → Build Windows (x64)**), then:
 
 ```powershell
-git tag -f v0.1.0
-git push -f origin v0.1.0
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 Installer\RicochetGameCapture.iss
 ```
 
-## Building the installer locally
-
-Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), build the Windows player (menu **RGC → Build Windows (x64)**), then:
-
-```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 Installer\RicochetGameCapture.iss
-```
-
+(Inno Setup installed for all users lives in `C:\Program Files (x86)\Inno Setup 6\` instead.)
 The installer is written to `Build\Installer\`.
