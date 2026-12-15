@@ -14,7 +14,8 @@ public class GitHubUpdateChecker : MonoBehaviour
 {
     [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
 
-    private readonly string currentVersion = "0.0.15";
+    // Set by the build (PlayerSettings.bundleVersion; CI writes the release tag into it).
+    private string currentVersion => Application.version;
     public string githubUser = "LuciRift";
     public string repoName = "Ricochet-Game-Capture";
 
