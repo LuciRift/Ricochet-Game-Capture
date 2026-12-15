@@ -10,7 +10,15 @@ public class UpdateBox : MonoBehaviour
     {
         if (gitHubUpdateChecker != null && versionText != null)
         {
-            versionText.text = $"{gitHubUpdateChecker.getCurrentVersion()} to {gitHubUpdateChecker.latestVersion}";
+            string format = LocalizationManager.Get("update.version_transition", "{0}  \u203A  {1}");
+            try
+            {
+                versionText.text = string.Format(format, gitHubUpdateChecker.getCurrentVersion(), gitHubUpdateChecker.latestVersion);
+            }
+            catch (System.FormatException)
+            {
+                versionText.text = $"{gitHubUpdateChecker.getCurrentVersion()}  \u203A  {gitHubUpdateChecker.latestVersion}";
+            }
         }
         Cursor.visible = true;
     }

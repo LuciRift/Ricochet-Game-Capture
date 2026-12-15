@@ -32,6 +32,9 @@ public class rgcSettings
 
     // UI language code (e.g. "en", "de"); empty means use the default language.
     public string language = "";
+
+    // Accessibility: collapse UI slide/scale animations into short fades.
+    public bool reduceMotion = false;
 }
 
 public class SaveSystem : MonoBehaviour
@@ -88,6 +91,7 @@ public class SaveSystem : MonoBehaviour
                 {
                     _loadedSettings = parsed;
                     _isLoaded = true;
+                    RgcTheme.ReduceMotion = parsed.reduceMotion;
                     Debug.Log($"[RGC Settings] Loaded Settings.json from: {path}");
                     return;
                 }

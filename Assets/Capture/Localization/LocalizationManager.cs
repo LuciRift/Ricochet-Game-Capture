@@ -326,6 +326,19 @@ public static class LocalizationManager
                 }
             }
 
+            // Upgrade values that still hold an outdated built-in default (never touches user edits).
+            var defaultLookup = new Dictionary<string, string>(StringComparer.Ordinal);
+            for (int i = 0; i < defaults.Count; i++) defaultLookup[defaults[i].Key] = defaults[i].Value;
+            for (int i = 0; i < existing.Count; i++)
+            {
+                if (DefaultLanguageData.IsRetiredDefault(existing[i].Key, existing[i].Value)
+                    && defaultLookup.TryGetValue(existing[i].Key, out string current))
+                {
+                    existing[i] = new KeyValuePair<string, string>(existing[i].Key, current);
+                    addedAny = true;
+                }
+            }
+
             if (addedAny)
             {
                 string mergedJson = LanguageJsonUtility.SerializeOrdered(existing);

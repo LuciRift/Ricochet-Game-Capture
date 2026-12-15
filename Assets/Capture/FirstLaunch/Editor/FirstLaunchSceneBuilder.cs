@@ -1,4 +1,3 @@
-using Nobi.UiRoundedCorners;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -6,48 +5,39 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using static RgcUiKit;
 
 /// <summary>
-/// One-click Unity Editor builder that populates Assets/Scenes/FirstLaunch.unity
-/// with the 3-step RGC First Launch Wizard matching SampleScene.unity's exact design tokens.
-/// Clones the polished CaptureCardsMenu directly from SampleScene.unity so all dropdowns
-/// inherit the exact rounded corners, shadows, radio checkmarks, and scrollbar styling.
-/// Run via top menu: RGC -> Build FirstLaunch UI
+/// Builds Assets/Scenes/FirstLaunch.unity: the 3-step Ricochet Game Capture setup wizard in the
+/// LuciRift style (night-sky backdrop, chamfered glass card, diamond step tracker, glowing step
+/// numbers, choice tiles, themed dropdown rows cloned from SampleScene's CaptureCardsMenu).
+/// Creates the scene if needed. Run after the theme has been applied to SampleScene so the
+/// cloned dropdown rows are already themed.
+/// Menu: RGC -> Build FirstLaunch UI
 /// </summary>
 public static class FirstLaunchSceneBuilder
 {
     private const string FirstLaunchScenePath = "Assets/Scenes/FirstLaunch.unity";
     private const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
-    // RGC Design System Palette (extracted from SampleScene.unity)
-    private static readonly Color AccentRed = new Color(1.000f, 0.271f, 0.333f, 1.0f);         // #FF4555
-    private static readonly Color CardSurface = new Color(0.208f, 0.231f, 0.247f, 1.0f);       // #353B3F
-    private static readonly Color BarSurface = new Color(0.255f, 0.271f, 0.282f, 1.0f);        // #414548
-    private static readonly Color DarkSecondary = new Color(0.146f, 0.154f, 0.160f, 1.0f);     // #252729
-    private static readonly Color BackdropBase = new Color(0.118f, 0.141f, 0.157f, 1.0f);      // #1E2428
-    private static readonly Color DropdownTemplateBg = new Color(0.306f, 0.322f, 0.333f, 1.0f);// #4E5255
-    private static readonly Color InactiveDotColor = new Color(0.800f, 0.800f, 0.808f, 1.0f);  // #CCCCCE
-    private static readonly Color TextPrimary = new Color(0.784f, 0.839f, 0.898f, 1.0f);       // #C8D6E5
-    private static readonly Color TextWhite = Color.white;                                     // #FFFFFF
-
-    private const float CardCornerRadius = 25f;
+    private const float CardW = 1040f, CardH = 740f, HeaderH = 112f, FooterH = 100f, Pad = 56f;
 
     [MenuItem("RGC/Build FirstLaunch UI")]
     public static void BuildFirstLaunchUI()
     {
-        if (!System.IO.File.Exists(FirstLaunchScenePath))
-        {
-            ShowDialogIfInteractive("RGC Builder", $"Scene not found at {FirstLaunchScenePath}.");
-            return;
-        }
-
         if (!System.IO.File.Exists(SampleScenePath))
         {
             ShowDialogIfInteractive("RGC Builder", $"SampleScene not found at {SampleScenePath}.");
             return;
         }
 
+        if (!System.IO.File.Exists(FirstLaunchScenePath))
+        {
+            Scene created = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            EditorSceneManager.SaveScene(created, FirstLaunchScenePath);
+        }
+
+        ClearCache();
         Scene firstLaunchScene = EditorSceneManager.OpenScene(FirstLaunchScenePath, OpenSceneMode.Single);
         Scene sampleScene = EditorSceneManager.OpenScene(SampleScenePath, OpenSceneMode.Additive);
 
@@ -60,35 +50,27 @@ public static class FirstLaunchSceneBuilder
                 return;
             }
 
-            TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             Sprite backdropSprite = LoadFirstSpriteAtPath("Assets/Capture/Images/no signal.jpg");
-            Sprite activeDotSprite = LoadFirstSpriteAtPath("Assets/Capture/Images/button_BG 1.png");
-            Sprite inactiveDotSprite = LoadFirstSpriteAtPath("Assets/Capture/Images/button_BG3.png");
             Sprite gamepadIcon = LoadFirstSpriteAtPath("Assets/Capture/Images/gamepad (2).png");
             Sprite audioIcon = LoadFirstSpriteAtPath("Assets/Capture/Images/wave-sound.png");
             Sprite headphonesIcon = LoadFirstSpriteAtPath("Assets/Capture/Images/headphones.png");
+            Sprite refreshIcon = LoadFirstSpriteAtPath("Assets/Capture/Images/refresh.png");
             Sprite enFlagSprite = LoadFirstSpriteAtPath("Assets/Capture/Images/Languages/en.png");
             Sprite deFlagSprite = LoadFirstSpriteAtPath("Assets/Capture/Images/Languages/de.png");
 
             SceneManager.SetActiveScene(firstLaunchScene);
-
             EnsureCameraAndFmodListener(firstLaunchScene);
             EnsureEventSystem(firstLaunchScene);
 
-            // Remove previous builder output if re-running
             GameObject existingCanvas = FindObjectInScene(firstLaunchScene, "FirstLaunchCanvas");
-            if (existingCanvas != null)
-            {
-                Object.DestroyImmediate(existingCanvas);
-            }
+            if (existingCanvas != null) Object.DestroyImmediate(existingCanvas);
 
-            // 1. Canvas (1920x1080 ScaleWithScreenSize)
+            // 1. Canvas
             GameObject canvasGo = new GameObject("FirstLaunchCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             SceneManager.MoveGameObjectToScene(canvasGo, firstLaunchScene);
-
+            canvasGo.layer = LayerMask.NameToLayer("UI");
             Canvas canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-
             CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -96,296 +78,200 @@ public static class FirstLaunchSceneBuilder
             scaler.matchWidthOrHeight = 0.5f;
 
             FirstLaunchController controller = canvasGo.AddComponent<FirstLaunchController>();
+            RectTransform canvasRt = (RectTransform)canvasGo.transform;
 
-            // 2. Full-Screen Dark Backdrop (uses RGC default "no signal" background image)
-            GameObject backdrop = CreatePanel("Backdrop", canvasGo.transform, backdropSprite != null ? Color.white : BackdropBase);
-            StretchFull(backdrop.GetComponent<RectTransform>());
-            if (backdropSprite != null)
-            {
-                Image backdropImg = backdrop.GetComponent<Image>();
-                backdropImg.sprite = backdropSprite;
-                backdropImg.type = Image.Type.Simple;
-                backdropImg.preserveAspect = false;
-            }
+            // 2. Night-sky backdrop with a dimming veil and vignette edges
+            RectTransform backdrop = Child(canvasRt, "Backdrop", false);
+            Stretch(backdrop);
+            Image bdImg = Img(backdrop.gameObject, backdropSprite, Color.white, Image.Type.Simple);
+            bdImg.preserveAspect = false;
+            RectTransform veil = Child(canvasRt, "Veil", false);
+            Stretch(veil);
+            Img(veil.gameObject, null, RgcTheme.WithAlpha(RgcTheme.BgVoid, 0.55f));
 
-            // 3. Centered Wizard Card container (no background image behind Header/Footer corners)
-            GameObject card = new GameObject("WizardCard", typeof(RectTransform));
-            card.transform.SetParent(canvasGo.transform, false);
-            RectTransform cardRt = card.GetComponent<RectTransform>();
-            cardRt.anchorMin = new Vector2(0.5f, 0.5f);
-            cardRt.anchorMax = new Vector2(0.5f, 0.5f);
-            cardRt.pivot = new Vector2(0.5f, 0.5f);
-            cardRt.sizeDelta = new Vector2(940f, 780f);
-            cardRt.anchoredPosition = Vector2.zero;
+            // 3. Wizard card
+            RectTransform card = Child(canvasRt, "WizardCard", false);
+            Place(card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CardW, CardH));
+            ApplySkin(card, RgcTheme.WithAlpha(RgcTheme.SurfaceSolid, 0.96f), RgcTheme.BorderStrong, RgcTheme.WithAlpha(RgcTheme.Accent, 0.28f), 1f, true, 0.8f);
+            card.GetComponent<Image>().raycastTarget = true;
+            AccentTab(card, 24f, 120f);
+            Brackets(card, RgcTheme.WithAlpha(RgcTheme.AccentHover, 0.6f), -14f, 22f);
+            RectTransform sheen = Child(card, "RgcSheen");
+            Place(sheen, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, 220));
+            Img(sheen.gameObject, S("rgc_vgradient"), RgcTheme.WithAlpha(RgcTheme.AccentHover, 0.07f), Image.Type.Simple);
 
-            // Card middle body surface between HeaderBar and FooterBar (1px underlap prevents subpixel seams,
-            // while staying well clear of the 25px rounded outer corners on HeaderBar & FooterBar)
-            GameObject cardBody = CreatePanel("CardBody", card.transform, CardSurface);
-            RectTransform cardBodyRt = cardBody.GetComponent<RectTransform>();
-            cardBodyRt.anchorMin = Vector2.zero;
-            cardBodyRt.anchorMax = Vector2.one;
-            cardBodyRt.offsetMin = new Vector2(0f, 83f);
-            cardBodyRt.offsetMax = new Vector2(0f, -83f);
+            // 4. Header: logo + brand + step tracker
+            RectTransform header = Child(card, "HeaderBar", false);
+            Place(header, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, HeaderH));
 
-            // 4. Header Bar (top-left & top-right rounded 25px: X=TL, Y=TR, Z=BR, W=BL)
-            GameObject header = CreatePanel("HeaderBar", card.transform, BarSurface);
-            RectTransform headerRt = header.GetComponent<RectTransform>();
-            headerRt.anchorMin = new Vector2(0f, 1f);
-            headerRt.anchorMax = new Vector2(1f, 1f);
-            headerRt.pivot = new Vector2(0.5f, 1f);
-            headerRt.sizeDelta = new Vector2(0f, 84f);
-            headerRt.anchoredPosition = Vector2.zero;
-            AddIndependentRoundedCorners(header, new Vector4(CardCornerRadius, CardCornerRadius, 0f, 0f));
+            RectTransform halo = Child(header, "LogoHalo");
+            Place(halo, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(Pad + 30, 0), new Vector2(130, 130));
+            Img(halo.gameObject, S("rgc_soft_dot"), RgcTheme.WithAlpha(RgcTheme.Accent, 0.45f), Image.Type.Simple);
+            RectTransform logo = Child(header, "Logo");
+            Place(logo, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(Pad + 30, 0), new Vector2(60, 60));
+            Icon(logo.gameObject, Color.white, LogoSprite);
 
-            TMP_Text brandTitle = CreateText("Title", header.transform, "Ricochet Game Capture Setup", font, 26f, FontStyles.Bold, TextWhite, TextAlignmentOptions.MidlineLeft);
-            RectTransform brandRt = brandTitle.rectTransform;
-            brandRt.anchorMin = new Vector2(0f, 0f);
-            brandRt.anchorMax = new Vector2(0.6f, 1f);
-            brandRt.offsetMin = new Vector2(36f, 0f);
-            brandRt.offsetMax = Vector2.zero;
-            AttachLocalizedText(brandTitle, "firstLaunch.title", enableAutoSize: true, minSize: 18f);
+            TMP_Text brand = NewText(header, "Title", "RICOCHET GAME CAPTURE", TextRole.Display, TextAlignmentOptions.MidlineLeft, 26f);
+            Place(brand.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(Pad + 80, 13), new Vector2(520, 32));
+            brand.characterSpacing = 4f;
+            Chrome(brand);
 
-            TMP_Text stepCounter = CreateText("StepCounter", header.transform, "Step 1 of 3", font, 18f, FontStyles.Normal, TextPrimary, TextAlignmentOptions.MidlineRight);
-            RectTransform counterRt = stepCounter.rectTransform;
-            counterRt.anchorMin = new Vector2(0.6f, 0f);
-            counterRt.anchorMax = new Vector2(1f, 1f);
-            counterRt.offsetMin = Vector2.zero;
-            counterRt.offsetMax = new Vector2(-120f, 0f);
+            TMP_Text sub = NewText(header, "Subtitle", "Setup Wizard", TextRole.Hint, TextAlignmentOptions.MidlineLeft, 13f, RgcTheme.AccentLight);
+            sub.characterSpacing = 30f;
+            Place(sub.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(Pad + 82, -16), new Vector2(520, 18));
+            Localize(sub, "firstLaunch.subtitle", true, 10f);
+
+            TMP_Text stepCounter = NewText(header, "StepCounter", "Step 1 of 3", TextRole.Hint, TextAlignmentOptions.MidlineRight, 12f, RgcTheme.TextSecondary);
+            stepCounter.characterSpacing = 22f;
+            Place(stepCounter.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-Pad, 16), new Vector2(260, 18));
             controller.stepCounterText = stepCounter;
 
-            // Step Indicator Dots (3 circles: red active sprite + light gray inactive sprite)
             Image[] dots = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                GameObject dotGo = new GameObject($"StepDot_{i + 1}", typeof(RectTransform), typeof(Image));
-                dotGo.transform.SetParent(header.transform, false);
-                RectTransform dotRt = dotGo.GetComponent<RectTransform>();
-                dotRt.anchorMin = new Vector2(1f, 0.5f);
-                dotRt.anchorMax = new Vector2(1f, 0.5f);
-                dotRt.pivot = new Vector2(0.5f, 0.5f);
-                dotRt.sizeDelta = new Vector2(14f, 14f);
-                dotRt.anchoredPosition = new Vector2(-92f + (i * 26f), 0f);
-                Image dotImg = dotGo.GetComponent<Image>();
-                if (activeDotSprite != null && inactiveDotSprite != null)
+                float x = -Pad - 7 - (2 - i) * 44f;
+                if (i < 2)
                 {
-                    dotImg.sprite = i == 0 ? activeDotSprite : inactiveDotSprite;
-                    dotImg.color = i == 0 ? Color.white : InactiveDotColor;
+                    RectTransform link = Child(header, $"StepLink_{i + 1}");
+                    Place(link, new Vector2(1, 0.5f), new Vector2(0, 0.5f), new Vector2(x + 10, -14), new Vector2(24, 2));
+                    Img(link.gameObject, null, RgcTheme.BorderStrong);
                 }
-                else
-                {
-                    dotImg.sprite = inactiveDotSprite != null ? inactiveDotSprite : activeDotSprite;
-                    dotImg.color = i == 0 ? AccentRed : InactiveDotColor;
-                }
-                dots[i] = dotImg;
+                RectTransform dot = Child(header, $"StepDot_{i + 1}");
+                Place(dot, new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, -14), new Vector2(16, 16));
+                dots[i] = Img(dot.gameObject, S(i == 0 ? "rgc_diamond" : "rgc_diamond_outline"), i == 0 ? RgcTheme.AccentHover : RgcTheme.BorderStrong, Image.Type.Simple);
             }
             controller.stepDots = dots;
-            controller.activeStepDotSprite = activeDotSprite;
-            controller.inactiveStepDotSprite = inactiveDotSprite;
+            controller.activeStepDotSprite = S("rgc_diamond");
+            controller.inactiveStepDotSprite = S("rgc_diamond_outline");
+            Divider(header, "Divider", Pad - 16, 0);
 
-            // 5. Footer Bar (bottom-right & bottom-left rounded 25px: X=TL, Y=TR, Z=BR, W=BL)
-            GameObject footer = CreatePanel("FooterBar", card.transform, BarSurface);
-            RectTransform footerRt = footer.GetComponent<RectTransform>();
-            footerRt.anchorMin = new Vector2(0f, 0f);
-            footerRt.anchorMax = new Vector2(1f, 0f);
-            footerRt.pivot = new Vector2(0.5f, 0f);
-            footerRt.sizeDelta = new Vector2(0f, 84f);
-            footerRt.anchoredPosition = Vector2.zero;
-            AddIndependentRoundedCorners(footer, new Vector4(0f, 0f, CardCornerRadius, CardCornerRadius));
+            // 5. Footer: back / language chips + next
+            RectTransform footer = Child(card, "FooterBar", false);
+            Place(footer, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(0, FooterH));
+            Divider(footer, "Divider", Pad - 16, 0, true);
 
-            Button backBtn = CreateStyledButton("BackButton", footer.transform, "Back", font, DarkSecondary, TextWhite, 160f, 48f, out TMP_Text backLbl);
-            RectTransform backRt = backBtn.GetComponent<RectTransform>();
-            backRt.anchorMin = new Vector2(0f, 0.5f);
-            backRt.anchorMax = new Vector2(0f, 0.5f);
-            backRt.pivot = new Vector2(0f, 0.5f);
-            backRt.anchoredPosition = new Vector2(36f, 0f);
-            AttachLocalizedText(backLbl, "firstLaunch.back", enableAutoSize: true, minSize: 14f);
-            backBtn.gameObject.SetActive(false); // Hidden on Step 1; language flags occupy this slot
+            Button backBtn = NewButton(footer, "BackButton", "Back", RgcButtonFX.Variant.Secondary, new Vector2(170, 52), S("rgc_icon_chevron_left"), false, out TMP_Text backLbl);
+            Place((RectTransform)backBtn.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(Pad, 0), new Vector2(170, 52));
+            Localize(backLbl, "firstLaunch.back", true, 12f);
+            backBtn.gameObject.SetActive(false);
             controller.backButton = backBtn;
 
-            // Language Flag Switcher (bottom-left of Footer on Step 1, 3:2 rounded flag PNGs, no text)
-            GameObject langContainer = new GameObject("LanguageButtons", typeof(RectTransform));
-            langContainer.transform.SetParent(footer.transform, false);
-            RectTransform langRt = langContainer.GetComponent<RectTransform>();
-            langRt.anchorMin = new Vector2(0f, 0.5f);
-            langRt.anchorMax = new Vector2(0f, 0.5f);
-            langRt.pivot = new Vector2(0f, 0.5f);
-            langRt.sizeDelta = new Vector2(128f, 38f);
-            langRt.anchoredPosition = new Vector2(36f, 0f);
+            RectTransform langContainer = Child(footer, "LanguageButtons", false);
+            Place(langContainer, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(Pad, 0), new Vector2(200, 48));
+            controller.englishLanguageButton = NewLanguageChip(langContainer, "LanguageButton_EN", "EN", enFlagSprite, 0f);
+            controller.germanLanguageButton = NewLanguageChip(langContainer, "LanguageButton_DE", "DE", deFlagSprite, 104f);
+            controller.languageButtonsContainer = langContainer.gameObject;
 
-            Button enFlagBtn = CreateFlagButton("LanguageButton_EN", langContainer.transform, enFlagSprite, 0f, 57f, 38f);
-            Button deFlagBtn = CreateFlagButton("LanguageButton_DE", langContainer.transform, deFlagSprite, 71f, 57f, 38f);
-            controller.languageButtonsContainer = langContainer;
-            controller.englishLanguageButton = enFlagBtn;
-            controller.germanLanguageButton = deFlagBtn;
-
-            Button nextBtn = CreateStyledButton("NextButton", footer.transform, "Next", font, AccentRed, TextWhite, 240f, 48f, out TMP_Text nextLbl);
-            RectTransform nextRt = nextBtn.GetComponent<RectTransform>();
-            nextRt.anchorMin = new Vector2(1f, 0.5f);
-            nextRt.anchorMax = new Vector2(1f, 0.5f);
-            nextRt.pivot = new Vector2(1f, 0.5f);
-            nextRt.anchoredPosition = new Vector2(-36f, 0f);
+            Button nextBtn = NewButton(footer, "NextButton", "Next", RgcButtonFX.Variant.Primary, new Vector2(280, 54), S("rgc_icon_chevron_right"), true, out TMP_Text nextLbl);
+            Place((RectTransform)nextBtn.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-Pad, 0), new Vector2(280, 54));
             controller.nextButton = nextBtn;
             controller.nextButtonLabel = nextLbl;
 
-            // 6. Content Container (between Header and Footer)
-            GameObject content = new GameObject("StepContent", typeof(RectTransform));
-            content.transform.SetParent(card.transform, false);
-            RectTransform contentRt = content.GetComponent<RectTransform>();
-            contentRt.anchorMin = new Vector2(0f, 0f);
-            contentRt.anchorMax = new Vector2(1f, 1f);
-            contentRt.offsetMin = new Vector2(48f, 84f);
-            contentRt.offsetMax = new Vector2(-48f, -84f);
+            // 6. Step content area
+            RectTransform content = Child(card, "StepContent", false);
+            Stretch(content, Pad, FooterH + 20, Pad, HeaderH + 30);
+            float contentW = CardW - Pad * 2f;
 
             // --- STEP 1: CAPTURE CARD (VIDEO) ---
-            GameObject step1 = CreateStepContainer("Step1_CaptureCard", content.transform);
-            controller.step1VideoPanel = step1;
+            RectTransform step1 = StepContainer(content, "Step1_CaptureCard");
+            controller.step1VideoPanel = step1.gameObject;
+            StepIntro(step1, "01", "firstLaunch.video.title", "Select your Capture Card", "firstLaunch.video.subtitle", "Choose the video input device connected to your console or PC.");
 
-            TMP_Text step1Headline = CreateCenteredText("Headline", step1.transform, "Select your Capture Card", font, 30f, FontStyles.Bold, TextWhite, 252f, 780f, 42f);
-            AttachLocalizedText(step1Headline, "firstLaunch.video.title", enableAutoSize: true, minSize: 22f);
-            TMP_Text step1Subtitle = CreateCenteredText("Subtitle", step1.transform, "Choose the video input device connected to your console or PC.", font, 18f, FontStyles.Normal, TextPrimary, 206f, 780f, 32f);
-            AttachLocalizedText(step1Subtitle, "firstLaunch.video.subtitle", enableAutoSize: true, minSize: 13f);
+            const float colTop = -128f;
+            float previewW = 400f, previewH = 225f, rightX = previewW + 40f, rightW = contentW - rightX;
 
-            // Fixed 16:9 Opt-In Video Preview Frame (privacy-safe placeholder by default)
-            GameObject previewFrame = CreatePanel("VideoPreviewFrame", step1.transform, DarkSecondary);
-            RectTransform previewFrameRt = previewFrame.GetComponent<RectTransform>();
-            previewFrameRt.anchorMin = new Vector2(0.5f, 0.5f);
-            previewFrameRt.anchorMax = new Vector2(0.5f, 0.5f);
-            previewFrameRt.pivot = new Vector2(0.5f, 0.5f);
-            previewFrameRt.sizeDelta = new Vector2(320f, 180f);
-            previewFrameRt.anchoredPosition = new Vector2(0f, 84f);
-            AddRoundedCorners(previewFrame, 16f);
+            RectTransform previewFrame = Child(step1, "VideoPreviewFrame", false);
+            Place(previewFrame, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, colTop), new Vector2(previewW, previewH));
+            previewFrame.pivot = new Vector2(0, 1);
+            previewFrame.anchoredPosition = new Vector2(0, colTop);
+            ApplySkin(previewFrame, RgcTheme.BgVoid, RgcTheme.BorderStrong, null, 2f);
+            Brackets(previewFrame, RgcTheme.WithAlpha(RgcTheme.AccentHover, 0.8f), 8f, 18f);
 
-            GameObject previewRawGo = new GameObject("VideoPreviewImage", typeof(RectTransform), typeof(RawImage));
-            previewRawGo.transform.SetParent(previewFrame.transform, false);
-            RectTransform previewRawRt = previewRawGo.GetComponent<RectTransform>();
-            previewRawRt.anchorMin = Vector2.zero;
-            previewRawRt.anchorMax = Vector2.one;
-            previewRawRt.offsetMin = new Vector2(4f, 4f);
-            previewRawRt.offsetMax = new Vector2(-4f, -4f);
-            RawImage previewRaw = previewRawGo.GetComponent<RawImage>();
-            previewRaw.color = Color.white;
-            previewRaw.enabled = false;
-            controller.videoPreviewImage = previewRaw;
+            RectTransform previewRaw = Child(previewFrame, "VideoPreviewImage", false);
+            Stretch(previewRaw, 3, 3, 3, 3);
+            RawImage raw = Get<RawImage>(previewRaw.gameObject);
+            raw.color = Color.white;
+            raw.raycastTarget = false;
+            raw.enabled = false;
+            controller.videoPreviewImage = raw;
 
-            TMP_Text previewPlaceholder = CreateText(
-                "VideoPreviewPlaceholder",
-                previewFrame.transform,
-                "Video preview hidden\nEnable 'Show Video Preview' below to test",
-                font,
-                14f,
-                FontStyles.Normal,
-                TextPrimary,
-                TextAlignmentOptions.Center);
-            RectTransform placeholderRt = previewPlaceholder.rectTransform;
-            placeholderRt.anchorMin = Vector2.zero;
-            placeholderRt.anchorMax = Vector2.one;
-            placeholderRt.offsetMin = new Vector2(16f, 12f);
-            placeholderRt.offsetMax = new Vector2(-16f, -12f);
-            controller.videoPreviewPlaceholderText = previewPlaceholder;
+            TMP_Text placeholder = NewText(previewFrame, "VideoPreviewPlaceholder", "Video preview hidden", TextRole.Small, TextAlignmentOptions.Center, 15f, RgcTheme.TextSecondary, true);
+            Stretch(placeholder.rectTransform, 24, 16, 24, 16);
+            controller.videoPreviewPlaceholderText = placeholder;
 
-            TMP_Text videoStatus = CreateCenteredText("VideoStatus", step1.transform, "", font, 16f, FontStyles.Normal, TextPrimary, -202f, 780f, 30f);
+            TMP_Text previewTag = NewText(previewFrame, "PreviewTag", "Preview", TextRole.Hint, TextAlignmentOptions.MidlineLeft, 11f, RgcTheme.AccentLight);
+            Place(previewTag.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, -26), new Vector2(200, 16));
+
+            // Right column: device row, status, preview toggle + refresh
+            GameObject videoRow = CloneCaptureCardsMenu(captureCardsTemplate, "VideoDropdownRow", step1, gamepadIcon, "Capture Card", "firstLaunch.video.badge",
+                new Vector2(rightX, colTop), rightW, out TMP_Dropdown videoDropdown);
+            controller.captureCardDropdown = videoDropdown;
+
+            TMP_Text videoStatus = NewText(step1, "VideoStatus", "", TextRole.Small, TextAlignmentOptions.TopLeft, 15f, RgcTheme.TextSecondary, true);
+            Place(videoStatus.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(rightX, colTop - 100f), new Vector2(rightW, 48));
             controller.videoStatusText = videoStatus;
 
-            // Bottom action row: Opt-in preview checkbox + Refresh Devices button
-            Toggle previewToggle = CreateStyledCheckbox(
-                "ShowPreviewToggle",
-                step1.transform,
-                "Show Video Preview",
-                font,
-                264f,
-                44f,
-                out Image checkboxBg,
-                out GameObject checkmarkObj,
-                out TMP_Text previewToggleLabel);
-            previewToggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(-138f, -256f);
-            AttachLocalizedText(previewToggleLabel, "firstLaunch.video.show_preview", enableAutoSize: true, minSize: 12f);
+            Toggle previewToggle = NewCheckbox(step1, "ShowPreviewToggle", "Show Video Preview", out Image checkboxBg, out GameObject checkmarkObj, out TMP_Text toggleLbl);
+            Place((RectTransform)previewToggle.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(rightX, colTop - 165f), new Vector2((rightW - 12f) * 0.5f, 52));
+            Localize(toggleLbl, "firstLaunch.video.show_preview", true, 11f);
             controller.videoPreviewToggle = previewToggle;
             controller.videoPreviewCheckboxBg = checkboxBg;
             controller.videoPreviewCheckmark = checkmarkObj;
 
-            Button refreshBtn = CreateStyledButton("RefreshDevicesButton", step1.transform, "Refresh Devices", font, DarkSecondary, TextPrimary, 220f, 44f, out TMP_Text refreshLbl);
-            refreshBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(138f, -256f);
-            AttachLocalizedText(refreshLbl, "firstLaunch.video.refresh", enableAutoSize: true, minSize: 13f);
+            Button refreshBtn = NewButton(step1, "RefreshDevicesButton", "Refresh Devices", RgcButtonFX.Variant.Secondary, new Vector2((rightW - 12f) * 0.5f, 52), refreshIcon, false, out TMP_Text refreshLbl);
+            Place((RectTransform)refreshBtn.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(rightX + (rightW + 12f) * 0.5f, colTop - 165f), new Vector2((rightW - 12f) * 0.5f, 52));
+            Localize(refreshLbl, "firstLaunch.video.refresh", true, 11f);
             controller.refreshDevicesButton = refreshBtn;
 
-            // Keep dropdown row last in sibling order so its expanded list renders above status/buttons
-            GameObject videoRow = CloneCaptureCardsMenu(captureCardsTemplate, "VideoDropdownRow", step1.transform, gamepadIcon, "Capture\nCard", "firstLaunch.video.badge", -72f, out TMP_Dropdown videoDropdown);
-            videoRow.transform.SetAsLastSibling();
-            controller.captureCardDropdown = videoDropdown;
+            videoRow.transform.SetAsLastSibling(); // its list must render above the controls below it
 
             // --- STEP 2: CAPTURE CARD AUDIO ---
-            GameObject step2 = CreateStepContainer("Step2_CaptureCardAudio", content.transform);
-            controller.step2AudioInputPanel = step2;
+            RectTransform step2 = StepContainer(content, "Step2_CaptureCardAudio");
+            controller.step2AudioInputPanel = step2.gameObject;
+            StepIntro(step2, "02", "firstLaunch.audio_in.title", "Capture Card Audio", "firstLaunch.audio_in.subtitle", "Should RGC detect your capture card's audio automatically, or would you like to pick it yourself?");
 
-            TMP_Text step2Headline = CreateCenteredText("Headline", step2.transform, "Capture Card Audio", font, 30f, FontStyles.Bold, TextWhite, 210f, 780f, 44f);
-            AttachLocalizedText(step2Headline, "firstLaunch.audio_in.title", enableAutoSize: true, minSize: 22f);
-            TMP_Text step2Subtitle = CreateCenteredText("Subtitle", step2.transform, "Should RGC automatically detect your Capture Card's audio,\nor would you like to select it manually?", font, 18f, FontStyles.Normal, TextPrimary, 150f, 780f, 52f);
-            AttachLocalizedText(step2Subtitle, "firstLaunch.audio_in.subtitle", enableAutoSize: true, minSize: 13f);
-
-            Button autoInBtn = CreateStyledButton("AutoDetectAudioButton", step2.transform, "Auto-Detect (Recommended)", font, AccentRed, TextWhite, 310f, 52f, out TMP_Text autoInLbl);
-            autoInBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-168f, 66f);
-            AttachLocalizedText(autoInLbl, "firstLaunch.audio_in.auto_button", enableAutoSize: true, minSize: 13f);
-            controller.audioInputAutoButton = autoInBtn;
-
-            Button manualInBtn = CreateStyledButton("ManualAudioButton", step2.transform, "Select Manually", font, DarkSecondary, TextWhite, 310f, 52f, out TMP_Text manualInLbl);
-            manualInBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(168f, 66f);
-            AttachLocalizedText(manualInLbl, "firstLaunch.audio_in.manual_button", enableAutoSize: true, minSize: 13f);
-            controller.audioInputManualButton = manualInBtn;
-
-            GameObject audioInAutoIcon = CreateCenteredIcon("AudioInputAutoIcon", step2.transform, audioIcon, DarkSecondary, -58f, 112f);
-            controller.audioInputAutoIcon = audioInAutoIcon;
-
-            TMP_Text audioInStatus = CreateCenteredText("AudioInputStatus", step2.transform, "", font, 16f, FontStyles.Normal, TextPrimary, -196f, 780f, 64f);
+            controller.audioInputAutoButton = ChoiceTile(step2, "AutoDetectAudioButton", "firstLaunch.audio_in.auto_button", "Auto-Detect (Recommended)", S("rgc_icon_check"), 0, contentW);
+            controller.audioInputManualButton = ChoiceTile(step2, "ManualAudioButton", "firstLaunch.audio_in.manual_button", "Select Manually", audioIcon, 1, contentW);
+            controller.audioInputAutoIcon = StatusCallout(step2, "AudioInputStatusBox", "AudioInputAutoIcon", audioIcon, contentW, out TMP_Text audioInStatus);
             controller.audioInputStatusText = audioInStatus;
 
-            GameObject audioInRow = CloneCaptureCardsMenu(captureCardsTemplate, "AudioInputManualRow", step2.transform, audioIcon, "Capture\nAudio", "firstLaunch.audio_in.badge", -42f, out TMP_Dropdown audioInDropdown);
-            audioInRow.transform.SetAsLastSibling();
+            GameObject audioInRow = CloneCaptureCardsMenu(captureCardsTemplate, "AudioInputManualRow", step2, audioIcon, "Capture Audio", "firstLaunch.audio_in.badge",
+                new Vector2(0, -364f), contentW, out TMP_Dropdown audioInDropdown);
             controller.audioInputManualRow = audioInRow;
             controller.audioInputDropdown = audioInDropdown;
 
             // --- STEP 3: AUDIO OUTPUT ---
-            GameObject step3 = CreateStepContainer("Step3_AudioOutput", content.transform);
-            controller.step3AudioOutputPanel = step3;
+            RectTransform step3 = StepContainer(content, "Step3_AudioOutput");
+            controller.step3AudioOutputPanel = step3.gameObject;
+            StepIntro(step3, "03", "firstLaunch.audio_out.title", "Select Audio Output", "firstLaunch.audio_out.subtitle", "Should RGC use your Windows default audio output, or would you like to choose a custom device?");
 
-            TMP_Text step3Headline = CreateCenteredText("Headline", step3.transform, "Select Audio Output", font, 30f, FontStyles.Bold, TextWhite, 210f, 780f, 44f);
-            AttachLocalizedText(step3Headline, "firstLaunch.audio_out.title", enableAutoSize: true, minSize: 22f);
-            TMP_Text step3Subtitle = CreateCenteredText("Subtitle", step3.transform, "Should RGC use your Windows default audio output,\nor would you like to choose a custom device?", font, 18f, FontStyles.Normal, TextPrimary, 150f, 780f, 52f);
-            AttachLocalizedText(step3Subtitle, "firstLaunch.audio_out.subtitle", enableAutoSize: true, minSize: 13f);
-
-            Button defaultOutBtn = CreateStyledButton("DefaultOutputButton", step3.transform, "Use System Default", font, AccentRed, TextWhite, 310f, 52f, out TMP_Text defaultOutLbl);
-            defaultOutBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-168f, 66f);
-            AttachLocalizedText(defaultOutLbl, "firstLaunch.audio_out.default_button", enableAutoSize: true, minSize: 13f);
-            controller.audioOutputDefaultButton = defaultOutBtn;
-
-            Button customOutBtn = CreateStyledButton("CustomOutputButton", step3.transform, "Select Custom Output", font, DarkSecondary, TextWhite, 310f, 52f, out TMP_Text customOutLbl);
-            customOutBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(168f, 66f);
-            AttachLocalizedText(customOutLbl, "firstLaunch.audio_out.custom_button", enableAutoSize: true, minSize: 13f);
-            controller.audioOutputCustomButton = customOutBtn;
-
-            GameObject audioOutDefaultIcon = CreateCenteredIcon("AudioOutputDefaultIcon", step3.transform, headphonesIcon, DarkSecondary, -58f, 112f);
-            controller.audioOutputDefaultIcon = audioOutDefaultIcon;
-
-            TMP_Text audioOutStatus = CreateCenteredText("AudioOutputStatus", step3.transform, "", font, 16f, FontStyles.Normal, TextPrimary, -196f, 780f, 64f);
+            controller.audioOutputDefaultButton = ChoiceTile(step3, "DefaultOutputButton", "firstLaunch.audio_out.default_button", "Use System Default", headphonesIcon, 0, contentW);
+            controller.audioOutputCustomButton = ChoiceTile(step3, "CustomOutputButton", "firstLaunch.audio_out.custom_button", "Select Custom Output", S("rgc_icon_chevron_down"), 1, contentW);
+            controller.audioOutputDefaultIcon = StatusCallout(step3, "AudioOutputStatusBox", "AudioOutputDefaultIcon", headphonesIcon, contentW, out TMP_Text audioOutStatus);
             controller.audioOutputStatusText = audioOutStatus;
 
-            GameObject audioOutRow = CloneCaptureCardsMenu(captureCardsTemplate, "AudioOutputCustomRow", step3.transform, headphonesIcon, "Audio\nOutput", "firstLaunch.audio_out.badge", -42f, out TMP_Dropdown audioOutDropdown);
-            audioOutRow.transform.SetAsLastSibling();
+            GameObject audioOutRow = CloneCaptureCardsMenu(captureCardsTemplate, "AudioOutputCustomRow", step3, headphonesIcon, "Audio Output", "firstLaunch.audio_out.badge",
+                new Vector2(0, -364f), contentW, out TMP_Dropdown audioOutDropdown);
             controller.audioOutputCustomRow = audioOutRow;
             controller.audioOutputDropdown = audioOutDropdown;
 
-            // Refresh all rounded-corner shaders once layout is assembled
-            RefreshAllRoundedCorners(canvasGo);
+            step1.gameObject.SetActive(true);
+            step2.gameObject.SetActive(false);
+            step3.gameObject.SetActive(false);
 
-            // Default visibility in Edit Mode (Step 1 active)
-            step1.SetActive(true);
-            step2.SetActive(false);
-            step3.SetActive(false);
+            // Entrance choreography for the card
+            RgcPanelFX cardFx = Get<RgcPanelFX>(card.gameObject);
+            cardFx.popOnEnable = true;
+            cardFx.staggerItems.Clear();
+            cardFx.staggerItems.Add(header);
+            cardFx.staggerItems.Add(content);
+            cardFx.staggerItems.Add(footer);
 
             EditorSceneManager.MarkSceneDirty(firstLaunchScene);
             EditorSceneManager.SaveScene(firstLaunchScene);
 
-            Debug.Log("[RGC Builder] Successfully built FirstLaunch 3-step UI using SampleScene's CaptureCardsMenu.");
-            ShowDialogIfInteractive("RGC Builder", "FirstLaunch 3-step UI has been rebuilt with SampleScene's CaptureCardsMenu and saved!");
+            Debug.Log("[RGC Builder] Successfully built the themed FirstLaunch wizard.");
+            ShowDialogIfInteractive("RGC Builder", "FirstLaunch wizard has been rebuilt and saved!");
         }
         finally
         {
@@ -396,61 +282,181 @@ public static class FirstLaunchSceneBuilder
         }
     }
 
-    private static GameObject CloneCaptureCardsMenu(
-        GameObject template,
-        string instanceName,
-        Transform parent,
-        Sprite iconSprite,
-        string labelText,
-        string labelLocalizationKey,
-        float yPos,
-        out TMP_Dropdown dropdown)
+    // ---- Building blocks -----------------------------------------------------------------------
+
+    private static RectTransform StepContainer(RectTransform parent, string name)
+    {
+        RectTransform rt = Child(parent, name, false);
+        Stretch(rt);
+        return rt;
+    }
+
+    /// <summary>Big glowing step number + headline + subtitle, top-aligned.</summary>
+    private static void StepIntro(RectTransform step, string number, string titleKey, string title, string subKey, string subtitle)
+    {
+        TMP_Text num = NewText(step, "StepNumber", number, TextRole.Display, TextAlignmentOptions.TopLeft, 64f, RgcTheme.AccentHover);
+        Place(num.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(-4, 8), new Vector2(110, 76));
+        if (DisplayGlow != null) num.fontSharedMaterial = DisplayGlow;
+
+        TMP_Text head = NewText(step, "Headline", title, TextRole.Display, TextAlignmentOptions.TopLeft, 32f);
+        Place(head.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(112, -2), new Vector2(-112, 40));
+        Chrome(head);
+        Localize(head, titleKey, true, 22f);
+
+        TMP_Text sub = NewText(step, "Subtitle", subtitle, TextRole.BodySecondary, TextAlignmentOptions.TopLeft, 17f, null, true);
+        Place(sub.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(114, -46), new Vector2(-114, 52));
+        Localize(sub, subKey, true, 13f);
+    }
+
+    private static Button NewButton(RectTransform parent, string name, string label, RgcButtonFX.Variant variant, Vector2 size, Sprite icon, bool iconRight, out TMP_Text labelText)
+    {
+        RectTransform rt = Child(parent, name, false);
+        rt.sizeDelta = size;
+        Img(rt.gameObject, null, RgcTheme.Clear, Image.Type.Simple, 1f, true);
+        Button btn = Get<Button>(rt.gameObject);
+
+        Image iconImg = null;
+        if (icon != null)
+        {
+            RectTransform ic = Child(rt, "Icon");
+            Place(ic, new Vector2(iconRight ? 1 : 0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(iconRight ? -26 : 26, 0), new Vector2(18, 18));
+            iconImg = Icon(ic.gameObject, RgcTheme.AccentHover, icon);
+        }
+
+        labelText = NewText(rt, "Label", label, TextRole.Button, icon != null && !iconRight ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center, 16f);
+        if (icon != null && !iconRight) Stretch(labelText.rectTransform, 48, 0, 14, 0);
+        else if (icon != null) Stretch(labelText.rectTransform, 20, 0, 44, 0);
+        else Stretch(labelText.rectTransform, 14, 0, 14, 0);
+
+        Btn(btn, variant, iconImg, labelText, 1.6f);
+        return btn;
+    }
+
+    private static Button NewLanguageChip(RectTransform parent, string name, string code, Sprite flag, float x)
+    {
+        RectTransform rt = Child(parent, name, false);
+        Place(rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(94, 48));
+        Img(rt.gameObject, null, RgcTheme.Clear, Image.Type.Simple, 1f, true);
+        Button btn = Get<Button>(rt.gameObject);
+
+        RectTransform f = Child(rt, "Flag");
+        Place(f, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(30, 20));
+        Icon(f.gameObject, Color.white, flag);
+
+        TMP_Text label = NewText(rt, "Code", code, TextRole.Button, TextAlignmentOptions.MidlineLeft, 15f);
+        Stretch(label.rectTransform, 56, 0, 8, 0);
+        label.characterSpacing = 8f;
+
+        Btn(btn, RgcButtonFX.Variant.Chip, null, label, 2f);
+        return btn;
+    }
+
+    private static Toggle NewCheckbox(RectTransform parent, string name, string label, out Image checkboxBg, out GameObject checkmarkObj, out TMP_Text labelComponent)
+    {
+        RectTransform rt = Child(parent, name, false);
+        Img(rt.gameObject, null, RgcTheme.Clear, Image.Type.Simple, 1f, true);
+        Toggle toggle = Get<Toggle>(rt.gameObject);
+
+        RectTransform box = Child(rt, "CheckboxBox");
+        Place(box, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(24, 24));
+        checkboxBg = Img(box.gameObject, null, RgcTheme.SurfaceField);
+        // Crisp 2px frame drawn from four strips (sprite outlines alias badly at 24px).
+        Edge(box, "RgcEdgeTop", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 2));
+        Edge(box, "RgcEdgeBottom", new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 2));
+        Edge(box, "RgcEdgeLeft", new Vector2(0, 0), new Vector2(0, 1), new Vector2(2, 0));
+        Edge(box, "RgcEdgeRight", new Vector2(1, 0), new Vector2(1, 1), new Vector2(2, 0));
+
+        RectTransform check = Child(box, "Checkmark");
+        Stretch(check, 3, 3, 3, 3);
+        Icon(check.gameObject, Color.white, S("rgc_icon_check"));
+        check.gameObject.SetActive(false);
+        checkmarkObj = check.gameObject;
+
+        labelComponent = NewText(rt, "Label", label, TextRole.Button, TextAlignmentOptions.MidlineLeft, 15f);
+        Stretch(labelComponent.rectTransform, 54, 0, 12, 0);
+
+        toggle.graphic = null; // FirstLaunchController drives the box color + checkmark
+        toggle.isOn = false;
+        Btn(toggle, RgcButtonFX.Variant.Chip, null, labelComponent, 2f);
+        return toggle;
+    }
+
+    private static void Edge(RectTransform parent, string name, Vector2 aMin, Vector2 aMax, Vector2 size)
+    {
+        RectTransform e = Child(parent, name);
+        Place(e, aMin, aMax, new Vector2((aMin.x + aMax.x) * 0.5f, (aMin.y + aMax.y) * 0.5f), Vector2.zero, size);
+        Img(e.gameObject, null, RgcTheme.BorderActive);
+    }
+
+    /// <summary>Large selectable choice tile; FirstLaunchController marks the chosen one as active.</summary>
+    private static Button ChoiceTile(RectTransform step, string name, string key, string label, Sprite icon, int column, float contentW)
+    {
+        float w = (contentW - 20f) * 0.5f;
+        RectTransform rt = Child(step, name, false);
+        Place(rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(column * (w + 20f), -128f), new Vector2(w, 96));
+        Img(rt.gameObject, null, RgcTheme.Clear, Image.Type.Simple, 1f, true);
+        Button btn = Get<Button>(rt.gameObject);
+
+        RectTransform badge = Child(rt, "Badge");
+        Place(badge, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(50, 0), new Vector2(48, 48));
+        Img(badge.gameObject, S("rgc_chamfer_outline_thin"), RgcTheme.WithAlpha(Color.white, 0.25f), Image.Type.Sliced, 3f);
+        RectTransform ic = Child(badge, "Icon");
+        Stretch(ic, 12, 12, 12, 12);
+        Image iconImg = Icon(ic.gameObject, RgcTheme.AccentHover, icon);
+
+        TMP_Text lbl = NewText(rt, "Label", label, TextRole.Button, TextAlignmentOptions.MidlineLeft, 18f, null, true);
+        Stretch(lbl.rectTransform, 92, 8, 20, 8);
+        Localize(lbl, key, true, 13f);
+
+        Btn(btn, RgcButtonFX.Variant.Tile, iconImg, lbl, 1.2f);
+        return btn;
+    }
+
+    /// <summary>Status callout under the choice tiles: icon (toggled by the controller) + message.</summary>
+    private static GameObject StatusCallout(RectTransform step, string name, string iconName, Sprite icon, float contentW, out TMP_Text status)
+    {
+        RectTransform box = Child(step, name, false);
+        Place(box, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -248f), new Vector2(contentW, 92));
+        ApplySkin(box, RgcTheme.WithAlpha(RgcTheme.SurfaceRaised, 0.7f), RgcTheme.Border, null, 2f);
+        RectTransform bar = Child(box, "RgcBar");
+        Place(bar, new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 0.5f), Vector2.zero, new Vector2(3, -16));
+        Img(bar.gameObject, null, RgcTheme.AccentHover);
+
+        RectTransform ic = Child(box, iconName, false);
+        Place(ic, new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-40, 0), new Vector2(32, 32));
+        Icon(ic.gameObject, RgcTheme.WithAlpha(RgcTheme.AccentHover, 0.9f), icon);
+
+        status = NewText(box, "Status", "", TextRole.Small, TextAlignmentOptions.MidlineLeft, 16f, RgcTheme.TextSecondary, true);
+        Stretch(status.rectTransform, 28, 8, 76, 8);
+        status.enableAutoSizing = true;
+        status.fontSizeMin = 12f;
+        return ic.gameObject;
+    }
+
+    private static GameObject CloneCaptureCardsMenu(GameObject template, string instanceName, RectTransform parent, Sprite iconSprite,
+        string labelText, string labelLocalizationKey, Vector2 topLeft, float width, out TMP_Dropdown dropdown)
     {
         GameObject clone = Object.Instantiate(template, parent);
         clone.name = instanceName;
         clone.SetActive(true);
 
-        // Remove SampleScene-specific runtime scripts so the clone is clean for FirstLaunchController
-        foreach (Dropdown d in clone.GetComponentsInChildren<Dropdown>(true))
-        {
-            Object.DestroyImmediate(d);
-        }
-        foreach (DropdownAudioFMOD d in clone.GetComponentsInChildren<DropdownAudioFMOD>(true))
-        {
-            Object.DestroyImmediate(d);
-        }
-        foreach (DropdownOutputSourcesFMOD d in clone.GetComponentsInChildren<DropdownOutputSourcesFMOD>(true))
-        {
-            Object.DestroyImmediate(d);
-        }
-        foreach (LocalizedText lt in clone.GetComponentsInChildren<LocalizedText>(true))
-        {
-            Object.DestroyImmediate(lt);
-        }
+        foreach (Dropdown d in clone.GetComponentsInChildren<Dropdown>(true)) Object.DestroyImmediate(d);
+        foreach (DropdownAudioFMOD d in clone.GetComponentsInChildren<DropdownAudioFMOD>(true)) Object.DestroyImmediate(d);
+        foreach (DropdownOutputSourcesFMOD d in clone.GetComponentsInChildren<DropdownOutputSourcesFMOD>(true)) Object.DestroyImmediate(d);
+        foreach (LocalizedText lt in clone.GetComponentsInChildren<LocalizedText>(true)) Object.DestroyImmediate(lt);
 
-        // Center the cloned menu cleanly inside the wizard step
         RectTransform rt = clone.GetComponent<RectTransform>();
-        if (rt != null)
-        {
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, yPos);
-            rt.localScale = Vector3.one;
-        }
+        Place(rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), topLeft, new Vector2(width, 86f));
+        LayoutElement le = clone.GetComponent<LayoutElement>();
+        if (le != null) le.ignoreLayout = true;
 
-        // Swap the circular badge icon sprite (TextLayout/Icon/Logo)
         Transform logoTransform = clone.transform.Find("TextLayout/Icon/Logo");
         if (logoTransform != null && iconSprite != null)
         {
             Image logoImg = logoTransform.GetComponent<Image>();
-            if (logoImg != null)
-            {
-                logoImg.sprite = iconSprite;
-            }
+            if (logoImg != null) logoImg.sprite = iconSprite;
         }
 
-        // Swap the badge caption under the icon (TextLayout/Icon/Logo/InfoText (TMP))
         Transform infoTextTransform = clone.transform.Find("TextLayout/Icon/Logo/InfoText (TMP)");
         if (infoTextTransform != null)
         {
@@ -458,11 +464,10 @@ public static class FirstLaunchSceneBuilder
             if (infoTmp != null)
             {
                 infoTmp.text = labelText;
-                AttachLocalizedText(infoTmp, labelLocalizationKey, enableAutoSize: true, minSize: 10f);
+                Localize(infoTmp, labelLocalizationKey, true, 10f);
             }
         }
 
-        // Clear persistent SampleScene onValueChanged calls on TMP_Dropdown
         dropdown = clone.GetComponentInChildren<TMP_Dropdown>(true);
         if (dropdown != null)
         {
@@ -477,6 +482,8 @@ public static class FirstLaunchSceneBuilder
 
         return clone;
     }
+
+    // ---- Scene plumbing ------------------------------------------------------------------------
 
     private static GameObject FindObjectInScene(Scene scene, string targetName)
     {
@@ -509,285 +516,37 @@ public static class FirstLaunchSceneBuilder
         }
 
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = BackdropBase;
+        cam.backgroundColor = RgcTheme.BgVoid;
 
         AudioListener unityListener = cam.GetComponent<AudioListener>();
-        if (unityListener != null)
-        {
-            Object.DestroyImmediate(unityListener);
-        }
-
-        if (cam.GetComponent<FMODUnity.StudioListener>() == null)
-        {
-            cam.gameObject.AddComponent<FMODUnity.StudioListener>();
-        }
+        if (unityListener != null) Object.DestroyImmediate(unityListener);
+        if (cam.GetComponent<FMODUnity.StudioListener>() == null) cam.gameObject.AddComponent<FMODUnity.StudioListener>();
     }
 
     private static void EnsureEventSystem(Scene scene)
     {
         foreach (GameObject root in scene.GetRootGameObjects())
         {
-            if (root.GetComponentInChildren<EventSystem>(true) != null)
-            {
-                return;
-            }
+            if (root.GetComponentInChildren<EventSystem>(true) != null) return;
         }
 
         GameObject esGo = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
         SceneManager.MoveGameObjectToScene(esGo, scene);
     }
 
-    private static GameObject CreateStepContainer(string name, Transform parent)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        StretchFull(go.GetComponent<RectTransform>());
-        return go;
-    }
-
-    private static GameObject CreatePanel(string name, Transform parent, Color color)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
-        go.transform.SetParent(parent, false);
-        go.GetComponent<Image>().color = color;
-        return go;
-    }
-
-    private static void StretchFull(RectTransform rt)
-    {
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-    }
-
-    private static void AddRoundedCorners(GameObject target, float radius)
-    {
-        ImageWithRoundedCorners rounded = target.AddComponent<ImageWithRoundedCorners>();
-        rounded.radius = radius;
-        rounded.Validate();
-        rounded.Refresh();
-    }
-
-    private static void AddIndependentRoundedCorners(GameObject target, Vector4 radii)
-    {
-        ImageWithIndependentRoundedCorners rounded = target.AddComponent<ImageWithIndependentRoundedCorners>();
-        rounded.r = radii;
-        rounded.Validate();
-        rounded.Refresh();
-    }
-
-    private static void RefreshAllRoundedCorners(GameObject root)
-    {
-        Canvas.ForceUpdateCanvases();
-
-        foreach (ImageWithRoundedCorners rc in root.GetComponentsInChildren<ImageWithRoundedCorners>(true))
-        {
-            rc.Validate();
-            rc.Refresh();
-        }
-
-        foreach (ImageWithIndependentRoundedCorners irc in root.GetComponentsInChildren<ImageWithIndependentRoundedCorners>(true))
-        {
-            irc.Validate();
-            irc.Refresh();
-        }
-    }
-
-    private static TMP_Text CreateText(string name, Transform parent, string text, TMP_FontAsset font, float size, FontStyles style, Color color, TextAlignmentOptions alignment)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(parent, false);
-        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
-        tmp.text = text;
-        if (font != null) tmp.font = font;
-        tmp.fontSize = size;
-        tmp.fontStyle = style;
-        tmp.color = color;
-        tmp.alignment = alignment;
-        tmp.textWrappingMode = TextWrappingModes.Normal;
-        tmp.richText = true;
-        return tmp;
-    }
-
-    private static TMP_Text CreateCenteredText(string name, Transform parent, string text, TMP_FontAsset font, float size, FontStyles style, Color color, float yPos, float width, float height)
-    {
-        TMP_Text tmp = CreateText(name, parent, text, font, size, style, color, TextAlignmentOptions.Center);
-        RectTransform rt = tmp.rectTransform;
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = new Vector2(width, height);
-        rt.anchoredPosition = new Vector2(0f, yPos);
-        return tmp;
-    }
-
-    private static Button CreateStyledButton(string name, Transform parent, string label, TMP_FontAsset font, Color bgColor, Color textColor, float width, float height, out TMP_Text labelComponent)
-    {
-        GameObject go = CreatePanel(name, parent, bgColor);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = new Vector2(width, height);
-
-        // Full pill rounding (half of height, capped at 25px) matching SampleScene's dropdowns
-        AddRoundedCorners(go, Mathf.Min(25f, height * 0.5f));
-
-        Button btn = go.AddComponent<Button>();
-        btn.targetGraphic = go.GetComponent<Image>();
-
-        labelComponent = CreateText("Label", go.transform, label, font, 18f, FontStyles.Bold, textColor, TextAlignmentOptions.Center);
-        StretchFull(labelComponent.rectTransform);
-        return btn;
-    }
-
-    private static Toggle CreateStyledCheckbox(
-        string name,
-        Transform parent,
-        string label,
-        TMP_FontAsset font,
-        float width,
-        float height,
-        out Image checkboxBg,
-        out GameObject checkmarkObj,
-        out TMP_Text labelComponent)
-    {
-        GameObject pillGo = CreatePanel(name, parent, BarSurface);
-        RectTransform pillRt = pillGo.GetComponent<RectTransform>();
-        pillRt.anchorMin = new Vector2(0.5f, 0.5f);
-        pillRt.anchorMax = new Vector2(0.5f, 0.5f);
-        pillRt.pivot = new Vector2(0.5f, 0.5f);
-        pillRt.sizeDelta = new Vector2(width, height);
-        AddRoundedCorners(pillGo, Mathf.Min(25f, height * 0.5f));
-
-        // Rounded checkbox square on the left
-        GameObject boxGo = CreatePanel("CheckboxBox", pillGo.transform, DarkSecondary);
-        RectTransform boxRt = boxGo.GetComponent<RectTransform>();
-        boxRt.anchorMin = new Vector2(0f, 0.5f);
-        boxRt.anchorMax = new Vector2(0f, 0.5f);
-        boxRt.pivot = new Vector2(0f, 0.5f);
-        boxRt.sizeDelta = new Vector2(22f, 22f);
-        boxRt.anchoredPosition = new Vector2(14f, 0f);
-        AddRoundedCorners(boxGo, 6f);
-        checkboxBg = boxGo.GetComponent<Image>();
-
-        // Built-in crisp white checkmark sprite inside the box
-        GameObject checkGo = new GameObject("Checkmark", typeof(RectTransform), typeof(Image));
-        checkGo.transform.SetParent(boxGo.transform, false);
-        RectTransform checkRt = checkGo.GetComponent<RectTransform>();
-        checkRt.anchorMin = Vector2.zero;
-        checkRt.anchorMax = Vector2.one;
-        checkRt.offsetMin = new Vector2(3f, 3f);
-        checkRt.offsetMax = new Vector2(-3f, -3f);
-        Image checkImg = checkGo.GetComponent<Image>();
-        checkImg.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Checkmark.psd");
-        checkImg.color = TextWhite;
-        checkImg.preserveAspect = true;
-        checkGo.SetActive(false);
-        checkmarkObj = checkGo;
-
-        // Label on the right
-        labelComponent = CreateText("Label", pillGo.transform, label, font, 16f, FontStyles.Bold, TextWhite, TextAlignmentOptions.MidlineLeft);
-        RectTransform lblRt = labelComponent.rectTransform;
-        lblRt.anchorMin = new Vector2(0f, 0f);
-        lblRt.anchorMax = new Vector2(1f, 1f);
-        lblRt.offsetMin = new Vector2(46f, 0f);
-        lblRt.offsetMax = new Vector2(-12f, 0f);
-
-        Toggle toggle = pillGo.AddComponent<Toggle>();
-        toggle.targetGraphic = pillGo.GetComponent<Image>();
-        toggle.graphic = null; // Managed explicitly via FirstLaunchController for crisp visual state
-        toggle.isOn = false;
-        return toggle;
-    }
-
-    private static Button CreateFlagButton(string name, Transform parent, Sprite flagSprite, float xPos, float width, float height)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0f, 0.5f);
-        rt.anchorMax = new Vector2(0f, 0.5f);
-        rt.pivot = new Vector2(0f, 0.5f);
-        rt.sizeDelta = new Vector2(width, height);
-        rt.anchoredPosition = new Vector2(xPos, 0f);
-
-        Image img = go.GetComponent<Image>();
-        img.sprite = flagSprite;
-        img.color = Color.white;
-        img.type = Image.Type.Simple;
-        img.preserveAspect = true;
-
-        Button btn = go.GetComponent<Button>();
-        btn.targetGraphic = img;
-        ColorBlock colors = btn.colors;
-        colors.normalColor = Color.white;
-        colors.highlightedColor = Color.white;
-        colors.pressedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
-        colors.selectedColor = Color.white;
-        btn.colors = colors;
-        return btn;
-    }
-
     private static Sprite LoadFirstSpriteAtPath(string assetPath)
     {
         Sprite direct = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
         if (direct != null) return direct;
-
-        Object[] allAssets = AssetDatabase.LoadAllAssetsAtPath(assetPath);
-        if (allAssets != null)
+        foreach (Object o in AssetDatabase.LoadAllAssetsAtPath(assetPath))
         {
-            for (int i = 0; i < allAssets.Length; i++)
-            {
-                if (allAssets[i] is Sprite sprite)
-                {
-                    return sprite;
-                }
-            }
+            if (o is Sprite sprite) return sprite;
         }
-
         return null;
-    }
-
-    private static void AttachLocalizedText(TMP_Text target, string key, bool enableAutoSize = false, float minSize = 10f)
-    {
-        if (target == null || string.IsNullOrEmpty(key)) return;
-
-        LocalizedText localized = target.GetComponent<LocalizedText>();
-        if (localized == null)
-        {
-            localized = target.gameObject.AddComponent<LocalizedText>();
-        }
-        localized.localizationKey = key;
-        localized.enableAutoSize = enableAutoSize;
-        localized.autoSizeMin = minSize;
-    }
-
-    private static GameObject CreateCenteredIcon(string name, Transform parent, Sprite sprite, Color color, float yPos, float size)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = new Vector2(size, size);
-        rt.anchoredPosition = new Vector2(0f, yPos);
-
-        Image img = go.GetComponent<Image>();
-        img.sprite = sprite;
-        img.color = color;
-        img.preserveAspect = true;
-        img.raycastTarget = false;
-        return go;
     }
 
     private static void ShowDialogIfInteractive(string title, string message)
     {
-        if (!Application.isBatchMode)
-        {
-            EditorUtility.DisplayDialog(title, message, "OK");
-        }
+        if (!Application.isBatchMode) EditorUtility.DisplayDialog(title, message, "OK");
     }
 }

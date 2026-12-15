@@ -12,6 +12,27 @@ public static class DefaultLanguageData
     public const string MetaNativeNameKey = "_meta.nativeName";
     public const string MetaAuthorKey = "_meta.author";
 
+    // Built-in values shipped by earlier versions. Files still holding them are upgraded on start.
+    private static readonly Dictionary<string, string[]> RetiredDefaults = new Dictionary<string, string[]>
+    {
+        { "settings.color_range", new[] { "Color\nRange", "Farb-\nbereich" } },
+        { "settings.output_type", new[] { "Output\nType", "Ausgabe-\ntyp" } },
+        { "update.body", new[] { "Always stay updated for the best experience.\nWhere do you want to download it from?", "Bleibe immer aktuell für das beste Erlebnis.\nWo möchtest du das Update herunterladen?" } },
+        { "update.version_transition", new[] { "{0} to {1}", "{0} auf {1}" } },
+        { "update.never_check", new[] { "Never check for Updates again. (Not Recommended!)", "Nie wieder nach Updates suchen. (Nicht empfohlen!)" } },
+        { "update.rate_hint", new[] { "If you like this software, please consider leaving a rating on Itch.io! :)", "Wenn dir diese Software gefällt, hinterlasse gerne eine Bewertung auf Itch.io! :)" } },
+    };
+
+    public static bool IsRetiredDefault(string key, string value)
+    {
+        if (key == null || value == null || !RetiredDefaults.TryGetValue(key, out string[] old)) return false;
+        for (int i = 0; i < old.Length; i++)
+        {
+            if (string.Equals(old[i], value, System.StringComparison.Ordinal)) return true;
+        }
+        return false;
+    }
+
     public static IReadOnlyList<KeyValuePair<string, string>> GetEnglishEntries()
     {
         return new List<KeyValuePair<string, string>>
@@ -37,29 +58,39 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("main.sync_audio", "Sync Audio"),
             new KeyValuePair<string, string>("main.volume_down", "Volume down"),
             new KeyValuePair<string, string>("main.volume_up", "Volume up"),
+            new KeyValuePair<string, string>("main.section_sources", "Sources"),
+            new KeyValuePair<string, string>("main.section_actions", "Quick Actions"),
+            new KeyValuePair<string, string>("main.section_audio", "Audio"),
 
             // Overlay / Info Screens
             new KeyValuePair<string, string>("overlay.sound_volume", "Sound Volume"),
             new KeyValuePair<string, string>("overlay.click_to_hear_sound", "Click on the screen to hear the sound again"),
+            new KeyValuePair<string, string>("nosignal.title", "No Signal"),
+            new KeyValuePair<string, string>("nosignal.hint", "Connect a capture card  •  Press ESC for settings"),
+            new KeyValuePair<string, string>("nosignal.status", "Waiting for video input"),
 
             // Capture Card Settings Panel (SettingsScreen)
             new KeyValuePair<string, string>("settings.retro_settings", "Retro Settings"),
+            new KeyValuePair<string, string>("settings.subtitle", "Signal & Output"),
+            new KeyValuePair<string, string>("settings.section_adjust", "Adjustments"),
             new KeyValuePair<string, string>("settings.resolution", "Resolution"),
             new KeyValuePair<string, string>("settings.resolution_placeholder", "Select Capture card resolution (Default: FHD)"),
             new KeyValuePair<string, string>("settings.fps", "FPS"),
             new KeyValuePair<string, string>("settings.fps_placeholder", "Select Capture card FPS (Default: 60)"),
             new KeyValuePair<string, string>("settings.aspect_ratio", "Aspect Ratio"),
             new KeyValuePair<string, string>("settings.aspect_ratio_placeholder", "Select aspect ratio (Default 16:9)"),
-            new KeyValuePair<string, string>("settings.color_range", "Color\nRange"),
+            new KeyValuePair<string, string>("settings.color_range", "Color Range"),
             new KeyValuePair<string, string>("settings.audio_adjustments", "Audio Adjustments"),
             new KeyValuePair<string, string>("settings.video_adjustments", "Video Adjustments"),
             new KeyValuePair<string, string>("settings.sample_rate", "Sample Rate"),
-            new KeyValuePair<string, string>("settings.output_type", "Output\nType"),
+            new KeyValuePair<string, string>("settings.output_type", "Output Type"),
             new KeyValuePair<string, string>("settings.output_type_hint", "Can't find your Capture Card in the Audio menu? Try changing the output type."),
             new KeyValuePair<string, string>("settings.fmod_debug", "FMOD Debug"),
 
             // Retro Settings Panel (SettingsRetro)
             new KeyValuePair<string, string>("retro.back", "Back"),
+            new KeyValuePair<string, string>("retro.subtitle", "Retro Consoles"),
+            new KeyValuePair<string, string>("retro.section_packs", "Retro Packs"),
             new KeyValuePair<string, string>("retro.deinterlace", "Deinterlace"),
             new KeyValuePair<string, string>("retro.field_order", "Field Order"),
             new KeyValuePair<string, string>("retro.scaling", "Scaling"),
@@ -101,13 +132,16 @@ public static class DefaultLanguageData
 
             // Auto Updater Popup
             new KeyValuePair<string, string>("update.title", "Update available!"),
-            new KeyValuePair<string, string>("update.body", "Always stay updated for the best experience.\nWhere do you want to download it from?"),
-            new KeyValuePair<string, string>("update.version_transition", "{0} to {1}"),
-            new KeyValuePair<string, string>("update.never_check", "Never check for Updates again. (Not Recommended!)"),
-            new KeyValuePair<string, string>("update.rate_hint", "If you like this software, please consider leaving a rating on Itch.io! :)"),
+            new KeyValuePair<string, string>("update.body", "A new version of Ricochet Game Capture is ready.\nUpdate now for the latest fixes and features."),
+            new KeyValuePair<string, string>("update.version_transition", "{0}  ›  {1}"),
+            new KeyValuePair<string, string>("update.never_check", "Don't check for updates again (not recommended)"),
+            new KeyValuePair<string, string>("update.rate_hint", "Enjoying Ricochet Game Capture? Leave a star on GitHub."),
+            new KeyValuePair<string, string>("update.download", "Download"),
+            new KeyValuePair<string, string>("update.release_notes", "Release Notes"),
 
             // FirstLaunch Setup Wizard (pre-seeded for FirstLaunch UI integration)
             new KeyValuePair<string, string>("firstLaunch.title", "Ricochet Game Capture Setup"),
+            new KeyValuePair<string, string>("firstLaunch.subtitle", "Setup Wizard"),
             new KeyValuePair<string, string>("firstLaunch.step_counter", "Step {0} of {1}"),
             new KeyValuePair<string, string>("firstLaunch.back", "Back"),
             new KeyValuePair<string, string>("firstLaunch.next", "Next"),
@@ -172,29 +206,39 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("main.sync_audio", "Audio synchron."),
             new KeyValuePair<string, string>("main.volume_down", "Leiser"),
             new KeyValuePair<string, string>("main.volume_up", "Lauter"),
+            new KeyValuePair<string, string>("main.section_sources", "Quellen"),
+            new KeyValuePair<string, string>("main.section_actions", "Schnellzugriff"),
+            new KeyValuePair<string, string>("main.section_audio", "Audio"),
 
             // Overlay / Info Screens
             new KeyValuePair<string, string>("overlay.sound_volume", "Lautstärke"),
             new KeyValuePair<string, string>("overlay.click_to_hear_sound", "Klicke auf den Bildschirm, um wieder Ton zu hören"),
+            new KeyValuePair<string, string>("nosignal.title", "Kein Signal"),
+            new KeyValuePair<string, string>("nosignal.hint", "Capture-Karte anschließen  •  ESC für Einstellungen"),
+            new KeyValuePair<string, string>("nosignal.status", "Warte auf Videosignal"),
 
             // Capture Card Settings Panel (SettingsScreen)
             new KeyValuePair<string, string>("settings.retro_settings", "Retro-Einstellungen"),
+            new KeyValuePair<string, string>("settings.subtitle", "Signal & Ausgabe"),
+            new KeyValuePair<string, string>("settings.section_adjust", "Anpassungen"),
             new KeyValuePair<string, string>("settings.resolution", "Auflösung"),
             new KeyValuePair<string, string>("settings.resolution_placeholder", "Auflösung wählen (Standard: FHD)"),
             new KeyValuePair<string, string>("settings.fps", "FPS"),
             new KeyValuePair<string, string>("settings.fps_placeholder", "FPS wählen (Standard: 60)"),
             new KeyValuePair<string, string>("settings.aspect_ratio", "Seitenverhältnis"),
             new KeyValuePair<string, string>("settings.aspect_ratio_placeholder", "Seitenverhältnis wählen (Standard: 16:9)"),
-            new KeyValuePair<string, string>("settings.color_range", "Farb-\nbereich"),
+            new KeyValuePair<string, string>("settings.color_range", "Farbbereich"),
             new KeyValuePair<string, string>("settings.audio_adjustments", "Audio-Anpassungen"),
             new KeyValuePair<string, string>("settings.video_adjustments", "Video-Anpassungen"),
             new KeyValuePair<string, string>("settings.sample_rate", "Abtastrate"),
-            new KeyValuePair<string, string>("settings.output_type", "Ausgabe-\ntyp"),
+            new KeyValuePair<string, string>("settings.output_type", "Ausgabetyp"),
             new KeyValuePair<string, string>("settings.output_type_hint", "Deine Capture Card fehlt im Audio-Menü? Versuche den Ausgabetyp zu ändern."),
             new KeyValuePair<string, string>("settings.fmod_debug", "FMOD-Debug"),
 
             // Retro Settings Panel (SettingsRetro)
             new KeyValuePair<string, string>("retro.back", "Zurück"),
+            new KeyValuePair<string, string>("retro.subtitle", "Retro-Konsolen"),
+            new KeyValuePair<string, string>("retro.section_packs", "Retro-Pakete"),
             new KeyValuePair<string, string>("retro.deinterlace", "Deinterlace"),
             new KeyValuePair<string, string>("retro.field_order", "Halbbildfolge"),
             new KeyValuePair<string, string>("retro.scaling", "Skalierung"),
@@ -236,13 +280,16 @@ public static class DefaultLanguageData
 
             // Auto Updater Popup
             new KeyValuePair<string, string>("update.title", "Update verfügbar!"),
-            new KeyValuePair<string, string>("update.body", "Bleibe immer aktuell für das beste Erlebnis.\nWo möchtest du das Update herunterladen?"),
-            new KeyValuePair<string, string>("update.version_transition", "{0} auf {1}"),
-            new KeyValuePair<string, string>("update.never_check", "Nie wieder nach Updates suchen. (Nicht empfohlen!)"),
-            new KeyValuePair<string, string>("update.rate_hint", "Wenn dir diese Software gefällt, hinterlasse gerne eine Bewertung auf Itch.io! :)"),
+            new KeyValuePair<string, string>("update.body", "Eine neue Version von Ricochet Game Capture ist da.\nAktualisiere jetzt für die neuesten Fixes und Features."),
+            new KeyValuePair<string, string>("update.version_transition", "{0}  ›  {1}"),
+            new KeyValuePair<string, string>("update.never_check", "Nicht mehr nach Updates suchen (nicht empfohlen)"),
+            new KeyValuePair<string, string>("update.rate_hint", "Gefällt dir Ricochet Game Capture? Lass einen Stern auf GitHub da."),
+            new KeyValuePair<string, string>("update.download", "Herunterladen"),
+            new KeyValuePair<string, string>("update.release_notes", "Versionshinweise"),
 
             // FirstLaunch Setup Wizard (pre-seeded for FirstLaunch UI integration)
             new KeyValuePair<string, string>("firstLaunch.title", "Ricochet Game Capture Einrichtung"),
+            new KeyValuePair<string, string>("firstLaunch.subtitle", "Einrichtungsassistent"),
             new KeyValuePair<string, string>("firstLaunch.step_counter", "Schritt {0} von {1}"),
             new KeyValuePair<string, string>("firstLaunch.back", "Zurück"),
             new KeyValuePair<string, string>("firstLaunch.next", "Weiter"),

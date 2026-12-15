@@ -71,12 +71,13 @@ public class FirstLaunchController : MonoBehaviour
     public Button englishLanguageButton;
     public Button germanLanguageButton;
 
-    // RGC Design System Tokens (from SampleScene.unity)
-    private static readonly Color AccentRed = new Color(1.000f, 0.271f, 0.333f, 1.0f);       // #FF4555
-    private static readonly Color DarkSecondary = new Color(0.146f, 0.154f, 0.160f, 1.0f);   // #252729
-    private static readonly Color InactiveDot = new Color(0.800f, 0.800f, 0.808f, 1.0f);     // #CCCCCE
-    private static readonly Color TextPrimary = new Color(0.784f, 0.839f, 0.898f, 1.0f);     // #C8D6E5
-    private static readonly Color TextWarning = new Color(1.000f, 0.560f, 0.600f, 1.0f);     // soft coral warning
+    // LuciRift design tokens (see RgcTheme)
+    private static readonly Color AccentRed = RgcTheme.Accent;              // primary accent (name kept for history)
+    private static readonly Color DarkSecondary = RgcTheme.SurfaceField;
+    private static readonly Color InactiveDot = RgcTheme.BorderStrong;
+    private static readonly Color ActiveDot = RgcTheme.AccentHover;
+    private static readonly Color TextPrimary = RgcTheme.TextSecondary;
+    private static readonly Color TextWarning = RgcTheme.WarningText;
     private static readonly Color InactiveFlagTint = new Color(1.000f, 1.000f, 1.000f, 0.48f);
 
     private enum PreviewPlaceholderState
@@ -267,8 +268,14 @@ public class FirstLaunchController : MonoBehaviour
 
     private static void ApplyFlagButtonVisual(Button button, bool isActive)
     {
-        if (button == null || button.targetGraphic == null) return;
-        button.targetGraphic.color = isActive ? Color.white : InactiveFlagTint;
+        if (button == null) return;
+        RgcButtonFX fx = button.GetComponent<RgcButtonFX>();
+        if (fx != null)
+        {
+            fx.SetActiveState(isActive);
+            return;
+        }
+        if (button.targetGraphic != null) button.targetGraphic.color = isActive ? Color.white : InactiveFlagTint;
     }
 
     private void RefreshLocalizedDropdownSentinels()
@@ -743,11 +750,11 @@ public class FirstLaunchController : MonoBehaviour
                     if (activeStepDotSprite != null && inactiveStepDotSprite != null)
                     {
                         stepDots[i].sprite = isActive ? activeStepDotSprite : inactiveStepDotSprite;
-                        stepDots[i].color = isActive ? Color.white : InactiveDot;
+                        stepDots[i].color = isActive ? ActiveDot : InactiveDot;
                     }
                     else
                     {
-                        stepDots[i].color = isActive ? AccentRed : InactiveDot;
+                        stepDots[i].color = isActive ? ActiveDot : InactiveDot;
                     }
                 }
             }
@@ -906,8 +913,14 @@ public class FirstLaunchController : MonoBehaviour
 
     private static void ApplyToggleButtonColor(Button button, bool isActive)
     {
-        if (button == null || button.targetGraphic == null) return;
-        button.targetGraphic.color = isActive ? AccentRed : DarkSecondary;
+        if (button == null) return;
+        RgcButtonFX fx = button.GetComponent<RgcButtonFX>();
+        if (fx != null)
+        {
+            fx.SetActiveState(isActive);
+            return;
+        }
+        if (button.targetGraphic != null) button.targetGraphic.color = isActive ? AccentRed : DarkSecondary;
     }
 
     private string GetSelectedVideoDevice()

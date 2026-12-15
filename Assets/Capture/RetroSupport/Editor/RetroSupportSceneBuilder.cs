@@ -20,10 +20,10 @@ using Object = UnityEngine.Object;
 public static class RetroSupportSceneBuilder
 {
     private const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+    private const string FontPath = RgcTheme.FontBodyPath;
 
-    private static readonly Color AccentRed = new Color(1.000f, 0.271f, 0.333f, 1.0f);       // #FF4555
-    private static readonly Color DarkSecondary = new Color(0.146f, 0.154f, 0.160f, 1.0f);   // #252729
+    private static readonly Color AccentRed = RgcTheme.Accent;
+    private static readonly Color DarkSecondary = RgcTheme.SurfaceField;
     private static readonly Color TextWhite = Color.white;                                   // #FFFFFF
 
     [MenuItem("RGC/Build Retro Support UI")]
