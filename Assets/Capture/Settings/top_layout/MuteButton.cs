@@ -1,12 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class MuteButton : MonoBehaviour
 {
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
     public void clickMuteButton()
     {
-        videoGameCaptureController.muteSound();
+        ricochetGameCaptureController.muteSound();
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class VolumeBar : MonoBehaviour
@@ -6,7 +7,7 @@ public class VolumeBar : MonoBehaviour
     private const float AutoHideDelaySeconds = 1.5f;
 
     public Slider volumeBar;
-    public VideoGameCaptureController vgc;
+    [FormerlySerializedAs("vgc")] public RicochetGameCaptureController rgc;
     public ScreenAnimation screenAnimation;
 
     private float _hideAtUnscaledTime;
@@ -15,9 +16,9 @@ public class VolumeBar : MonoBehaviour
     public void UpdateVolumeBar()
     {
         SyncSliderValue();
-        if (vgc != null && vgc.audioPureFMOD != null)
+        if (rgc != null && rgc.audioPureFMOD != null)
         {
-            vgc.audioPureFMOD.PlaySoundEffektByName("UI_CLICK");
+            rgc.audioPureFMOD.PlaySoundEffektByName("UI_CLICK");
         }
 
         _hideAtUnscaledTime = Time.unscaledTime + AutoHideDelaySeconds;
@@ -61,9 +62,9 @@ public class VolumeBar : MonoBehaviour
 
     private void SyncSliderValue()
     {
-        if (volumeBar == null || vgc == null) return;
+        if (volumeBar == null || rgc == null) return;
 
-        float currentVolume = vgc.audioPureFMOD != null ? vgc.audioPureFMOD.volume : vgc.soundVolume;
+        float currentVolume = rgc.audioPureFMOD != null ? rgc.audioPureFMOD.volume : rgc.soundVolume;
         volumeBar.SetValueWithoutNotify(Mathf.Clamp(currentVolume, volumeBar.minValue, volumeBar.maxValue));
     }
 }

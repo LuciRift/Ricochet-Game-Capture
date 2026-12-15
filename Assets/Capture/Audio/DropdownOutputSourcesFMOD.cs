@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class DropdownOutputSourcesFMOD : MonoBehaviour
 {
     public TMP_Dropdown outputSources;
-    public VideoGameCaptureController vgc;
+    [FormerlySerializedAs("vgc")] public RicochetGameCaptureController rgc;
 
     private bool _initialized;
 
@@ -26,9 +27,9 @@ public class DropdownOutputSourcesFMOD : MonoBehaviour
 
     public void HandleInputData(int val)
     {
-        if (vgc != null && vgc.audioPureFMOD != null)
+        if (rgc != null && rgc.audioPureFMOD != null)
         {
-            vgc.audioPureFMOD.SetAudioOutputDevice(val);
+            rgc.audioPureFMOD.SetAudioOutputDevice(val);
         }
     }
 
@@ -56,9 +57,9 @@ public class DropdownOutputSourcesFMOD : MonoBehaviour
         {
             outputSources.SetValueWithoutNotify(currentDriver);
             outputSources.RefreshShownValue();
-            if (vgc != null && vgc.audioPureFMOD != null && string.IsNullOrEmpty(vgc.audioPureFMOD.lastUsedAudioOutput))
+            if (rgc != null && rgc.audioPureFMOD != null && string.IsNullOrEmpty(rgc.audioPureFMOD.lastUsedAudioOutput))
             {
-                vgc.audioPureFMOD.lastUsedAudioOutput = vgc.audioPureFMOD.getOutputSourceById(currentDriver);
+                rgc.audioPureFMOD.lastUsedAudioOutput = rgc.audioPureFMOD.getOutputSourceById(currentDriver);
             }
         }
     }
@@ -66,10 +67,10 @@ public class DropdownOutputSourcesFMOD : MonoBehaviour
     public void SyncSelection(string outputDeviceName)
     {
         EnsureInitialized();
-        if (outputSources == null || vgc == null || vgc.audioPureFMOD == null) return;
+        if (outputSources == null || rgc == null || rgc.audioPureFMOD == null) return;
 
         int index = !string.IsNullOrEmpty(outputDeviceName)
-            ? vgc.audioPureFMOD.getOutputSources().IndexOf(outputDeviceName)
+            ? rgc.audioPureFMOD.getOutputSources().IndexOf(outputDeviceName)
             : -1;
 
         if (index < 0 && FMODUnity.RuntimeManager.IsInitialized)

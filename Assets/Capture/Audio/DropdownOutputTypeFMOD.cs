@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 //I m STUUUUUUUUPID 
 public class DropdownOutputTypeFMOD : MonoBehaviour
 {
     public TMP_Dropdown apiDropdown;
-    public VideoGameCaptureController vgc;
+    [FormerlySerializedAs("vgc")] public RicochetGameCaptureController rgc;
 
     void Start()
     {
@@ -27,6 +28,6 @@ public class DropdownOutputTypeFMOD : MonoBehaviour
 
     public void HandleInputData(int val)
     {
-        //vgc.audioPureFMOD.ChangeAudioAPI(val);
+        //rgc.audioPureFMOD.ChangeAudioAPI(val);
     }
 }

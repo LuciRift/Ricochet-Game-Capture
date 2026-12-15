@@ -1,13 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class VolUpButton : MonoBehaviour
 {
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
 
     public void onButtonClick()
     {
-        videoGameCaptureController.changeAudioVolume(videoGameCaptureController.audioPureFMOD.volume + 0.10f);
+        ricochetGameCaptureController.changeAudioVolume(ricochetGameCaptureController.audioPureFMOD.volume + 0.10f);
     }
 }

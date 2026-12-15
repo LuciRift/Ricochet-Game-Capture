@@ -1,4 +1,4 @@
-VideoGameCapture (VGC) - Languages Folder
+Ricochet Game Capture (RGC) - Languages Folder
 =========================================
 
 How to add a custom language:
@@ -13,4 +13,4 @@ How to add a custom language:
 
 Note on built-in files (en.json, de.json):
 - Existing edits are preserved across updates.
-- When VGC adds new UI strings in future versions, only the missing new keys are appended automatically.
+- When RGC adds new UI strings in future versions, only the missing new keys are appended automatically.

@@ -4,6 +4,7 @@ public class OpenCaptureCardSettingsButton : MonoBehaviour
 {
     public ScreenAnimation screenAnimation;
     public GameObject captureCardSettings;
+    public RetroSettingsUIController retroSettingsUI;
 
     public void clickButton()
     {

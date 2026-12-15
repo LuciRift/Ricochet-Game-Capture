@@ -10,12 +10,12 @@ using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Idempotent Unity Editor builder that wires VGC 0.0.16 Retro Support UI into SampleScene.unity:
+/// Idempotent Unity Editor builder that wires RGC 0.0.16 Retro Support UI into SampleScene.unity:
 /// - Creates RetroSupportSystem (RetroPackManager, RetroVideoPipeline, RetroSettingsUIController)
 /// - Creates RetroBezelOverlay inside CaptureCanvas right above OutputFromCapureCard
 /// - Adds a red #FF4555 "Retro Support" button in SettingsScreen/TopLayout
-/// - Clones SettingsScreen into SettingsRetro with identical VGC styling and wires all 4 dropdowns + 2 footer buttons.
-/// Run via top menu: VGC -> Build Retro Support UI
+/// - Clones SettingsScreen into SettingsRetro with identical RGC styling and wires all 4 dropdowns + 2 footer buttons.
+/// Run via top menu: RGC -> Build Retro Support UI
 /// </summary>
 public static class RetroSupportSceneBuilder
 {
@@ -26,32 +26,32 @@ public static class RetroSupportSceneBuilder
     private static readonly Color DarkSecondary = new Color(0.146f, 0.154f, 0.160f, 1.0f);   // #252729
     private static readonly Color TextWhite = Color.white;                                   // #FFFFFF
 
-    [MenuItem("VGC/Build Retro Support UI")]
+    [MenuItem("RGC/Build Retro Support UI")]
     public static void BuildRetroSupportUI()
     {
         if (!System.IO.File.Exists(SampleScenePath))
         {
-            Debug.LogError($"[VGC Retro Builder] Scene not found at {SampleScenePath}");
+            Debug.LogError($"[RGC Retro Builder] Scene not found at {SampleScenePath}");
             return;
         }
 
         Scene scene = EditorSceneManager.OpenScene(SampleScenePath, OpenSceneMode.Single);
 
-        VideoGameCaptureController vgc = Object.FindFirstObjectByType<VideoGameCaptureController>(FindObjectsInactive.Include);
-        StartCapture startCapture = Object.FindFirstObjectByType<StartCapture>(FindObjectsInactive.Include);
-        CcColorController colorController = Object.FindFirstObjectByType<CcColorController>(FindObjectsInactive.Include);
+        RicochetGameCaptureController rgc = Object.FindAnyObjectByType<RicochetGameCaptureController>(FindObjectsInactive.Include);
+        StartCapture startCapture = Object.FindAnyObjectByType<StartCapture>(FindObjectsInactive.Include);
+        CcColorController colorController = Object.FindAnyObjectByType<CcColorController>(FindObjectsInactive.Include);
 
         GameObject captureCardSettings = FindObjectInScene(scene, "CaptureCardSettings");
         if (captureCardSettings == null)
         {
-            Debug.LogError("[VGC Retro Builder] Could not find 'CaptureCardSettings' in SampleScene.unity.");
+            Debug.LogError("[RGC Retro Builder] Could not find 'CaptureCardSettings' in SampleScene.unity.");
             return;
         }
 
         Transform settingsScreenTf = captureCardSettings.transform.Find("SettingsScreen");
         if (settingsScreenTf == null)
         {
-            Debug.LogError("[VGC Retro Builder] Could not find 'CaptureCardSettings/SettingsScreen'.");
+            Debug.LogError("[RGC Retro Builder] Could not find 'CaptureCardSettings/SettingsScreen'.");
             return;
         }
 
@@ -200,14 +200,14 @@ public static class RetroSupportSceneBuilder
             BuildOpenRetroButton(topLayoutOrig, colorBtnTemplate, retroIcon, uiController);
         }
 
-        // 9. Link references on VideoGameCaptureController and OpenCaptureCardSettingsButton
-        if (vgc != null)
+        // 9. Link references on RicochetGameCaptureController and OpenCaptureCardSettingsButton
+        if (rgc != null)
         {
-            vgc.retroVideoPipeline = pipeline;
-            EditorUtility.SetDirty(vgc);
+            rgc.retroVideoPipeline = pipeline;
+            EditorUtility.SetDirty(rgc);
         }
 
-        OpenCaptureCardSettingsButton[] openButtons = Object.FindObjectsByType<OpenCaptureCardSettingsButton>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        OpenCaptureCardSettingsButton[] openButtons = Object.FindObjectsByType<OpenCaptureCardSettingsButton>(FindObjectsInactive.Include);
         foreach (OpenCaptureCardSettingsButton btn in openButtons)
         {
             btn.retroSettingsUI = uiController;
@@ -217,7 +217,7 @@ public static class RetroSupportSceneBuilder
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
 
-        Debug.Log("[VGC Retro Builder] Successfully built SettingsRetro UI, RetroSupportButton, and RetroBezelOverlay in SampleScene.unity.");
+        Debug.Log("[RGC Retro Builder] Successfully built SettingsRetro UI, RetroSupportButton, and RetroBezelOverlay in SampleScene.unity.");
     }
 
     private static void BuildBezelOverlay(Scene scene, RetroVideoPipeline pipeline)
@@ -225,7 +225,7 @@ public static class RetroSupportSceneBuilder
         GameObject captureCanvas = FindObjectInScene(scene, "CaptureCanvas");
         if (captureCanvas == null)
         {
-            Debug.LogWarning("[VGC Retro Builder] CaptureCanvas not found; skipping RetroBezelOverlay.");
+            Debug.LogWarning("[RGC Retro Builder] CaptureCanvas not found; skipping RetroBezelOverlay.");
             return;
         }
 
@@ -333,7 +333,7 @@ public static class RetroSupportSceneBuilder
     {
         if (template == null)
         {
-            Debug.LogError($"[VGC Retro Builder] Circular button template 'VolUpButton' not found for '{newName}'.");
+            Debug.LogError($"[RGC Retro Builder] Circular button template 'VolUpButton' not found for '{newName}'.");
             return null;
         }
 
@@ -394,7 +394,7 @@ public static class RetroSupportSceneBuilder
         Transform rowTf = parentLayout.Find(sourceChildName);
         if (rowTf == null)
         {
-            Debug.LogWarning($"[VGC Retro Builder] Dropdown template '{sourceChildName}' not found under 2Layout.");
+            Debug.LogWarning($"[RGC Retro Builder] Dropdown template '{sourceChildName}' not found under 2Layout.");
             return null;
         }
 
@@ -473,7 +473,7 @@ public static class RetroSupportSceneBuilder
         Transform btnContainer = bottomLayout.Find(sourceChildName);
         if (btnContainer == null)
         {
-            Debug.LogWarning($"[VGC Retro Builder] Footer button '{sourceChildName}' not found under BottomLayout.");
+            Debug.LogWarning($"[RGC Retro Builder] Footer button '{sourceChildName}' not found under BottomLayout.");
             return;
         }
 

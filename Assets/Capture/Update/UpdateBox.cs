@@ -22,29 +22,29 @@ public class UpdateBox : MonoBehaviour
 
     public void downloadFromGitHub()
     {
-        Application.OpenURL("https://github.com/ImmerNochNoah/VideoGameCapture/releases");
+        Application.OpenURL("https://github.com/LuciRift/Ricochet-Game-Capture/releases");
     }
 
     public void downloadFromItchIo()
     {
-        Application.OpenURL("https://immernochnoah.itch.io/videogamecapture/devlog");
+        Application.OpenURL("https://github.com/LuciRift/Ricochet-Game-Capture/releases");
     }
 
     public void onButtonClickNeverCheckForUpdates()
     {
         if (gitHubUpdateChecker != null &&
-            gitHubUpdateChecker.videoGameCaptureController != null &&
-            gitHubUpdateChecker.videoGameCaptureController.saveSystem != null)
+            gitHubUpdateChecker.ricochetGameCaptureController != null &&
+            gitHubUpdateChecker.ricochetGameCaptureController.saveSystem != null)
         {
-            SaveSystem save = gitHubUpdateChecker.videoGameCaptureController.saveSystem;
-            vgcSettings vgcSettings = save.getSetting();
-            vgcSettings.checkForUpdates = false;
-            save.setSetting(vgcSettings);
+            SaveSystem save = gitHubUpdateChecker.ricochetGameCaptureController.saveSystem;
+            rgcSettings rgcSettings = save.getSetting();
+            rgcSettings.checkForUpdates = false;
+            save.setSetting(rgcSettings);
             save.saveSettingsToJson();
         }
 
         closeUpdateWindow();
-        Debug.Log("[VGC Update] User disabled automatic update checks.");
+        Debug.Log("[RGC Update] User disabled automatic update checks.");
     }
 
     public void closeUpdateWindow()

@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class DropdownAudioFMOD : MonoBehaviour
 {
     public TMP_Dropdown captureCards;
-    public VideoGameCaptureController vgc;
+    [FormerlySerializedAs("vgc")] public RicochetGameCaptureController rgc;
 
     private bool _initialized;
 
@@ -26,17 +27,17 @@ public class DropdownAudioFMOD : MonoBehaviour
 
     public void HandleInputData(int val)
     {
-        if (vgc == null || vgc.audioPureFMOD == null) return;
+        if (rgc == null || rgc.audioPureFMOD == null) return;
 
         Debug.Log($"[FMOD DROPDOWN AUDIO INPUT] Selected dropdown index: {val}");
         if (val <= 0)
         {
             Debug.Log("[FMOD DROPDOWN AUDIO INPUT] Stop Audio (No Audio Input)");
-            vgc.audioPureFMOD.StopCapture();
-            vgc.audioPureFMOD.lastUsedAudioSource = "No Audio Input";
-            if (vgc.audioPureFMOD.audioInputdropdownLabel != null)
+            rgc.audioPureFMOD.StopCapture();
+            rgc.audioPureFMOD.lastUsedAudioSource = "No Audio Input";
+            if (rgc.audioPureFMOD.audioInputdropdownLabel != null)
             {
-                vgc.audioPureFMOD.audioInputdropdownLabel.text = "No Audio Input";
+                rgc.audioPureFMOD.audioInputdropdownLabel.text = "No Audio Input";
             }
         }
         else
@@ -44,7 +45,7 @@ public class DropdownAudioFMOD : MonoBehaviour
             // Since "No Audio Input" is at position 0, subtract 1 for the actual FMOD driver index
             int fmodIndex = val - 1;
             Debug.Log("[FMOD DROPDOWN AUDIO INPUT] Start FMOD recording with driver index: " + fmodIndex);
-            vgc.audioPureFMOD.StartCaptureEngine(fmodIndex);
+            rgc.audioPureFMOD.StartCaptureEngine(fmodIndex);
         }
     }
 
@@ -69,15 +70,15 @@ public class DropdownAudioFMOD : MonoBehaviour
         captureCards.AddOptions(options);
 
         string targetAudioInput = string.Empty;
-        if (vgc != null)
+        if (rgc != null)
         {
-            if (vgc.audioPureFMOD != null && !string.IsNullOrEmpty(vgc.audioPureFMOD.lastUsedAudioSource))
+            if (rgc.audioPureFMOD != null && !string.IsNullOrEmpty(rgc.audioPureFMOD.lastUsedAudioSource))
             {
-                targetAudioInput = vgc.audioPureFMOD.lastUsedAudioSource;
+                targetAudioInput = rgc.audioPureFMOD.lastUsedAudioSource;
             }
-            else if (vgc.saveSystem != null && vgc.saveSystem.getSetting() != null)
+            else if (rgc.saveSystem != null && rgc.saveSystem.getSetting() != null)
             {
-                targetAudioInput = vgc.saveSystem.getSetting().audioInput;
+                targetAudioInput = rgc.saveSystem.getSetting().audioInput;
             }
         }
 
@@ -89,9 +90,9 @@ public class DropdownAudioFMOD : MonoBehaviour
         if (captureCards == null) return;
 
         int dropdownIndex = 0;
-        if (!string.IsNullOrEmpty(audioInputName) && audioInputName != "No Audio Input" && vgc != null && vgc.audioPureFMOD != null)
+        if (!string.IsNullOrEmpty(audioInputName) && audioInputName != "No Audio Input" && rgc != null && rgc.audioPureFMOD != null)
         {
-            int fmodIndex = vgc.audioPureFMOD.getAudioSources().IndexOf(audioInputName);
+            int fmodIndex = rgc.audioPureFMOD.getAudioSources().IndexOf(audioInputName);
             if (fmodIndex >= 0 && (fmodIndex + 1) < captureCards.options.Count)
             {
                 dropdownIndex = fmodIndex + 1;

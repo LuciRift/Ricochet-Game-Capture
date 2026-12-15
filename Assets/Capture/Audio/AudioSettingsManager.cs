@@ -2,11 +2,12 @@ using System.Collections;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class AudioSettingsManager : MonoBehaviour
 {
-    public VideoGameCaptureController vgcc;
+    [FormerlySerializedAs("vgcc")] public RicochetGameCaptureController rgcc;
 
     public TMP_InputField latencyInput;
     public TMP_InputField bufferInput;
@@ -23,10 +24,10 @@ public class AudioSettingsManager : MonoBehaviour
 
     public void SyncUI()
     {
-        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+        if (rgcc == null || rgcc.audioPureFMOD == null) return;
 
-        float latency = vgcc.audioPureFMOD.targetLatencySeconds;
-        float buffer = vgcc.audioPureFMOD.bufferSizeSeconds;
+        float latency = rgcc.audioPureFMOD.targetLatencySeconds;
+        float buffer = rgcc.audioPureFMOD.bufferSizeSeconds;
 
         if (latencySlider != null)
         {
@@ -48,10 +49,10 @@ public class AudioSettingsManager : MonoBehaviour
 
     public void SetLatency(float latency)
     {
-        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+        if (rgcc == null || rgcc.audioPureFMOD == null) return;
 
         float clamped = Mathf.Clamp(latency, AudioPureFMOD.MinLatencySeconds, AudioPureFMOD.MaxLatencySeconds);
-        vgcc.audioPureFMOD.targetLatencySeconds = clamped;
+        rgcc.audioPureFMOD.targetLatencySeconds = clamped;
 
         if (latencySlider != null)
         {
@@ -65,11 +66,11 @@ public class AudioSettingsManager : MonoBehaviour
 
     public void SetBuffer(float buffer)
     {
-        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+        if (rgcc == null || rgcc.audioPureFMOD == null) return;
 
         float clamped = Mathf.Clamp(buffer, AudioPureFMOD.MinBufferSeconds, AudioPureFMOD.MaxBufferSeconds);
-        bool changed = !Mathf.Approximately(vgcc.audioPureFMOD.bufferSizeSeconds, clamped);
-        vgcc.audioPureFMOD.bufferSizeSeconds = clamped;
+        bool changed = !Mathf.Approximately(rgcc.audioPureFMOD.bufferSizeSeconds, clamped);
+        rgcc.audioPureFMOD.bufferSizeSeconds = clamped;
 
         if (bufferSlider != null)
         {
@@ -81,7 +82,7 @@ public class AudioSettingsManager : MonoBehaviour
         }
 
         // Buffer length requires reallocating FMOD's PCM ring buffer; debounce while dragging slider
-        if (changed && isActiveAndEnabled && vgcc.audioPureFMOD.IsCapturing)
+        if (changed && isActiveAndEnabled && rgcc.audioPureFMOD.IsCapturing)
         {
             if (_bufferRestartDebounce != null)
             {
@@ -95,49 +96,49 @@ public class AudioSettingsManager : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(0.35f);
         _bufferRestartDebounce = null;
-        if (vgcc != null && vgcc.audioPureFMOD != null && vgcc.audioPureFMOD.IsCapturing)
+        if (rgcc != null && rgcc.audioPureFMOD != null && rgcc.audioPureFMOD.IsCapturing)
         {
-            vgcc.audioPureFMOD.RestartAudio();
+            rgcc.audioPureFMOD.RestartAudio();
         }
     }
 
     public void OnLatencyInputEndEdit(string rawInput)
     {
-        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+        if (rgcc == null || rgcc.audioPureFMOD == null) return;
 
-        float validatedValue = vgcc.ValidateAndClamp(
+        float validatedValue = rgcc.ValidateAndClamp(
             rawInput,
             AudioPureFMOD.MinLatencySeconds,
             AudioPureFMOD.MaxLatencySeconds,
-            vgcc.audioPureFMOD.getDefaultLatency());
+            rgcc.audioPureFMOD.getDefaultLatency());
         SetLatency(validatedValue);
     }
 
     public void OnBufferInputEndEdit(string rawInput)
     {
-        if (vgcc == null || vgcc.audioPureFMOD == null) return;
+        if (rgcc == null || rgcc.audioPureFMOD == null) return;
 
-        float validatedValue = vgcc.ValidateAndClamp(
+        float validatedValue = rgcc.ValidateAndClamp(
             rawInput,
             AudioPureFMOD.MinBufferSeconds,
             AudioPureFMOD.MaxBufferSeconds,
-            vgcc.audioPureFMOD.getDefaultBufferSize());
+            rgcc.audioPureFMOD.getDefaultBufferSize());
         SetBuffer(validatedValue);
     }
 
     public void SetDefaultLatency()
     {
-        if (vgcc != null && vgcc.audioPureFMOD != null)
+        if (rgcc != null && rgcc.audioPureFMOD != null)
         {
-            SetLatency(vgcc.audioPureFMOD.getDefaultLatency());
+            SetLatency(rgcc.audioPureFMOD.getDefaultLatency());
         }
     }
 
     public void SetDefaultBuffer()
     {
-        if (vgcc != null && vgcc.audioPureFMOD != null)
+        if (rgcc != null && rgcc.audioPureFMOD != null)
         {
-            SetBuffer(vgcc.audioPureFMOD.getDefaultBufferSize());
+            SetBuffer(rgcc.audioPureFMOD.getDefaultBufferSize());
         }
     }
 }

@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 3-step First Launch setup wizard for VideoGameCapture (VGC).
+/// 3-step First Launch setup wizard for Ricochet Game Capture (RGC).
 /// - Checks on Awake whether Settings.json already exists; if so, loads SampleScene immediately.
 /// - Step 1: Select Capture Card (WebCamTexture devices)
 /// - Step 2: Capture Card Audio (Auto-Detect vs Manual FMOD record driver)
@@ -71,7 +71,7 @@ public class FirstLaunchController : MonoBehaviour
     public Button englishLanguageButton;
     public Button germanLanguageButton;
 
-    // VGC Design System Tokens (from SampleScene.unity)
+    // RGC Design System Tokens (from SampleScene.unity)
     private static readonly Color AccentRed = new Color(1.000f, 0.271f, 0.333f, 1.0f);       // #FF4555
     private static readonly Color DarkSecondary = new Color(0.146f, 0.154f, 0.160f, 1.0f);   // #252729
     private static readonly Color InactiveDot = new Color(0.800f, 0.800f, 0.808f, 1.0f);     // #CCCCCE
@@ -120,10 +120,10 @@ public class FirstLaunchController : MonoBehaviour
         Application.targetFrameRate = 60;
         WindowModeHelper.NormalizeBrokenStartupWindowIfNeeded();
 
-        if (!ForceOpenWizard && VgcConfigPath.SettingsFileExists())
+        if (!ForceOpenWizard && RgcConfigPath.SettingsFileExists())
         {
             _bootedToMainScene = true;
-            Debug.Log("[VGC FirstLaunch] Existing Settings.json detected. Loading main scene...");
+            Debug.Log("[RGC FirstLaunch] Existing Settings.json detected. Loading main scene...");
             SceneManager.LoadScene(mainSceneName);
             return;
         }
@@ -406,7 +406,7 @@ public class FirstLaunchController : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC FirstLaunch] Failed to start video preview for '{deviceName}': {ex.Message}");
+            Debug.LogWarning($"[RGC FirstLaunch] Failed to start video preview for '{deviceName}': {ex.Message}");
             StopVideoPreview(keepPlaceholderText: true);
             SetPreviewPlaceholder(PreviewPlaceholderState.Error);
         }
@@ -646,7 +646,7 @@ public class FirstLaunchController : MonoBehaviour
 
         if (!FMODUnity.RuntimeManager.IsInitialized)
         {
-            Debug.LogWarning("[VGC FirstLaunch] FMOD RuntimeManager is not initialized yet.");
+            Debug.LogWarning("[RGC FirstLaunch] FMOD RuntimeManager is not initialized yet.");
             return;
         }
 
@@ -1058,7 +1058,7 @@ public class FirstLaunchController : MonoBehaviour
         bool hasVideo = !string.IsNullOrEmpty(selectedVideo) && selectedVideo != "No Capture Card";
         bool hasAudio = !string.IsNullOrEmpty(selectedAudioInput) && selectedAudioInput != "No Audio Input";
 
-        vgcSettings settings = new vgcSettings
+        rgcSettings settings = new rgcSettings
         {
             captureCardName = selectedVideo,
             audioInput = selectedAudioInput,
@@ -1070,14 +1070,14 @@ public class FirstLaunchController : MonoBehaviour
 
         try
         {
-            string path = VgcConfigPath.GetSettingsFilePath();
+            string path = RgcConfigPath.GetSettingsFilePath();
             string json = JsonUtility.ToJson(settings);
             File.WriteAllText(path, json);
-            Debug.Log($"[VGC FirstLaunch] Saved initial Settings.json to {path} (Video='{selectedVideo}', AudioIn='{selectedAudioInput}', AudioOut='{selectedAudioOutput}', settingsOpen={settings.settingsOpen})");
+            Debug.Log($"[RGC FirstLaunch] Saved initial Settings.json to {path} (Video='{selectedVideo}', AudioIn='{selectedAudioInput}', AudioOut='{selectedAudioOutput}', settingsOpen={settings.settingsOpen})");
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[VGC FirstLaunch] Failed to write Settings.json: {ex.Message}");
+            Debug.LogError($"[RGC FirstLaunch] Failed to write Settings.json: {ex.Message}");
         }
 
         SceneManager.LoadScene(mainSceneName);

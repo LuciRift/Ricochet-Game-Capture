@@ -1,16 +1,17 @@
 using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class ScreenshotManager : MonoBehaviour
 {
-    public VideoGameCaptureController vgc;
+    [FormerlySerializedAs("vgc")] public RicochetGameCaptureController rgc;
     public string screenshotFolderPath;
 
     public void checkIfScreenshotFolderExists()
     {
-        string baseDir = (vgc != null && !string.IsNullOrEmpty(vgc.applicationPath))
-            ? vgc.applicationPath
+        string baseDir = (rgc != null && !string.IsNullOrEmpty(rgc.applicationPath))
+            ? rgc.applicationPath
             : Application.persistentDataPath;
 
         screenshotFolderPath = Path.Combine(baseDir, "Screenshots");
@@ -20,12 +21,12 @@ public class ScreenshotManager : MonoBehaviour
             if (!Directory.Exists(screenshotFolderPath))
             {
                 Directory.CreateDirectory(screenshotFolderPath);
-                Debug.Log("[VGC Screenshot] Created screenshot folder: " + screenshotFolderPath);
+                Debug.Log("[RGC Screenshot] Created screenshot folder: " + screenshotFolderPath);
             }
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[VGC Screenshot] Could not create screenshot folder '{screenshotFolderPath}': {ex.Message}");
+            Debug.LogError($"[RGC Screenshot] Could not create screenshot folder '{screenshotFolderPath}': {ex.Message}");
             screenshotFolderPath = Application.persistentDataPath;
         }
     }
@@ -37,15 +38,15 @@ public class ScreenshotManager : MonoBehaviour
             checkIfScreenshotFolderExists();
         }
 
-        string screenshotName = "vgc-" + DateTime.Now.ToString("MM-dd-HH-mm-ss-yyyy") + ".png";
+        string screenshotName = "rgc-" + DateTime.Now.ToString("MM-dd-HH-mm-ss-yyyy") + ".png";
         string newScreenshotPath = Path.Combine(screenshotFolderPath, screenshotName);
-        Debug.Log("[VGC Screenshot] Saving screenshot: " + newScreenshotPath);
+        Debug.Log("[RGC Screenshot] Saving screenshot: " + newScreenshotPath);
 
         ScreenCapture.CaptureScreenshot(newScreenshotPath, 1);
 
-        if (vgc != null && vgc.audioPureFMOD != null)
+        if (rgc != null && rgc.audioPureFMOD != null)
         {
-            vgc.audioPureFMOD.PlaySoundEffektByName("SCREENSHOT");
+            rgc.audioPureFMOD.PlaySoundEffektByName("SCREENSHOT");
         }
     }
 }

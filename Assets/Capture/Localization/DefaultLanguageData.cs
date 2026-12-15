@@ -20,7 +20,7 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>(MetaCodeKey, "en"),
             new KeyValuePair<string, string>(MetaNameKey, "English"),
             new KeyValuePair<string, string>(MetaNativeNameKey, "English"),
-            new KeyValuePair<string, string>(MetaAuthorKey, "VGC Built-In"),
+            new KeyValuePair<string, string>(MetaAuthorKey, "RGC Built-In"),
 
             // Main Settings Panel (NormalSettings)
             new KeyValuePair<string, string>("main.close", "Close (ESC)"),
@@ -80,7 +80,7 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("audio_settings.title", "Audio Adjustments"),
             new KeyValuePair<string, string>("audio_settings.latency", "Latency"),
             new KeyValuePair<string, string>("audio_settings.buffer", "Buffer"),
-            new KeyValuePair<string, string>("audio_settings.warning", "Setting the latency too low can cause audio distortion or crackling. If you experience any audio artifacts, please increase the latency and buffer size. To apply these changes, click 'Sync Audio' or restart VGC."),
+            new KeyValuePair<string, string>("audio_settings.warning", "Setting the latency too low can cause audio distortion or crackling. If you experience any audio artifacts, please increase the latency and buffer size. To apply these changes, click 'Sync Audio' or restart RGC."),
 
             // Video / Color Adjustments Panel (GroundSettings/ColorSettings)
             new KeyValuePair<string, string>("video_settings.title", "Video Adjustments"),
@@ -107,13 +107,13 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("update.rate_hint", "If you like this software, please consider leaving a rating on Itch.io! :)"),
 
             // FirstLaunch Setup Wizard (pre-seeded for FirstLaunch UI integration)
-            new KeyValuePair<string, string>("firstLaunch.title", "VideoGameCapture Setup"),
+            new KeyValuePair<string, string>("firstLaunch.title", "Ricochet Game Capture Setup"),
             new KeyValuePair<string, string>("firstLaunch.step_counter", "Step {0} of {1}"),
             new KeyValuePair<string, string>("firstLaunch.back", "Back"),
             new KeyValuePair<string, string>("firstLaunch.next", "Next"),
-            new KeyValuePair<string, string>("firstLaunch.finish", "Finish & Start VGC"),
+            new KeyValuePair<string, string>("firstLaunch.finish", "Finish & Start RGC"),
             new KeyValuePair<string, string>("firstLaunch.language.title", "Choose your Language"),
-            new KeyValuePair<string, string>("firstLaunch.language.subtitle", "Select the language you want to use in VideoGameCapture."),
+            new KeyValuePair<string, string>("firstLaunch.language.subtitle", "Select the language you want to use in Ricochet Game Capture."),
             new KeyValuePair<string, string>("firstLaunch.language.badge", "Language"),
             new KeyValuePair<string, string>("firstLaunch.video.title", "Select your Capture Card"),
             new KeyValuePair<string, string>("firstLaunch.video.subtitle", "Choose the video input device connected to your console or PC."),
@@ -129,7 +129,7 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("firstLaunch.video.status_one", "1 video device detected."),
             new KeyValuePair<string, string>("firstLaunch.video.status_many", "{0} video devices detected."),
             new KeyValuePair<string, string>("firstLaunch.audio_in.title", "Capture Card Audio"),
-            new KeyValuePair<string, string>("firstLaunch.audio_in.subtitle", "Should VGC automatically detect your Capture Card's audio, or would you like to select it manually?"),
+            new KeyValuePair<string, string>("firstLaunch.audio_in.subtitle", "Should RGC automatically detect your Capture Card's audio, or would you like to select it manually?"),
             new KeyValuePair<string, string>("firstLaunch.audio_in.badge", "Capture Audio"),
             new KeyValuePair<string, string>("firstLaunch.audio_in.auto_button", "Auto-Detect (Recommended)"),
             new KeyValuePair<string, string>("firstLaunch.audio_in.manual_button", "Select Manually"),
@@ -137,13 +137,13 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("firstLaunch.audio_in.auto_failed", "Could not auto-detect matching audio for this device. Please choose it manually above (check Windows Microphone Privacy & Recording Devices if missing)."),
             new KeyValuePair<string, string>("firstLaunch.audio_in.manual_hint", "Select the audio input belonging to your Capture Card (not your voice microphone)."),
             new KeyValuePair<string, string>("firstLaunch.audio_out.title", "Select Audio Output"),
-            new KeyValuePair<string, string>("firstLaunch.audio_out.subtitle", "Should VGC use your Windows default audio output, or would you like to choose a custom device?"),
+            new KeyValuePair<string, string>("firstLaunch.audio_out.subtitle", "Should RGC use your Windows default audio output, or would you like to choose a custom device?"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.badge", "Audio Output"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.default_button", "Use System Default"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.custom_button", "Select Custom Output"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.system_default", "System Default"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.using_default", "Using Windows Default Output:\n<b>{0}</b>"),
-            new KeyValuePair<string, string>("firstLaunch.audio_out.custom_hint", "Choose the speakers or headphones where VGC should play your game audio.")
+            new KeyValuePair<string, string>("firstLaunch.audio_out.custom_hint", "Choose the speakers or headphones where RGC should play your game audio.")
         };
     }
 
@@ -155,7 +155,7 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>(MetaCodeKey, "de"),
             new KeyValuePair<string, string>(MetaNameKey, "German"),
             new KeyValuePair<string, string>(MetaNativeNameKey, "Deutsch"),
-            new KeyValuePair<string, string>(MetaAuthorKey, "VGC Built-In"),
+            new KeyValuePair<string, string>(MetaAuthorKey, "RGC Built-In"),
 
             // Main Settings Panel (NormalSettings)
             new KeyValuePair<string, string>("main.close", "Schließen (ESC)"),
@@ -215,7 +215,7 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("audio_settings.title", "Audio-Anpassungen"),
             new KeyValuePair<string, string>("audio_settings.latency", "Latenz"),
             new KeyValuePair<string, string>("audio_settings.buffer", "Puffer"),
-            new KeyValuePair<string, string>("audio_settings.warning", "Eine zu niedrige Latenz kann zu Audioverzerrungen oder Knacken führen. Wenn Störungen auftreten, erhöhe bitte Latenz und Puffergröße. Klicke zum Übernehmen auf 'Audio synchron.' oder starte VGC neu."),
+            new KeyValuePair<string, string>("audio_settings.warning", "Eine zu niedrige Latenz kann zu Audioverzerrungen oder Knacken führen. Wenn Störungen auftreten, erhöhe bitte Latenz und Puffergröße. Klicke zum Übernehmen auf 'Audio synchron.' oder starte RGC neu."),
 
             // Video / Color Adjustments Panel (GroundSettings/ColorSettings)
             new KeyValuePair<string, string>("video_settings.title", "Video-Anpassungen"),
@@ -242,13 +242,13 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("update.rate_hint", "Wenn dir diese Software gefällt, hinterlasse gerne eine Bewertung auf Itch.io! :)"),
 
             // FirstLaunch Setup Wizard (pre-seeded for FirstLaunch UI integration)
-            new KeyValuePair<string, string>("firstLaunch.title", "VideoGameCapture Einrichtung"),
+            new KeyValuePair<string, string>("firstLaunch.title", "Ricochet Game Capture Einrichtung"),
             new KeyValuePair<string, string>("firstLaunch.step_counter", "Schritt {0} von {1}"),
             new KeyValuePair<string, string>("firstLaunch.back", "Zurück"),
             new KeyValuePair<string, string>("firstLaunch.next", "Weiter"),
-            new KeyValuePair<string, string>("firstLaunch.finish", "Fertig & VGC starten"),
+            new KeyValuePair<string, string>("firstLaunch.finish", "Fertig & RGC starten"),
             new KeyValuePair<string, string>("firstLaunch.language.title", "Sprache wählen"),
-            new KeyValuePair<string, string>("firstLaunch.language.subtitle", "Wähle die Sprache aus, die du in VideoGameCapture verwenden möchtest."),
+            new KeyValuePair<string, string>("firstLaunch.language.subtitle", "Wähle die Sprache aus, die du in Ricochet Game Capture verwenden möchtest."),
             new KeyValuePair<string, string>("firstLaunch.language.badge", "Sprache"),
             new KeyValuePair<string, string>("firstLaunch.video.title", "Capture Card auswählen"),
             new KeyValuePair<string, string>("firstLaunch.video.subtitle", "Wähle das Video-Eingabegerät aus, das mit deiner Konsole oder deinem PC verbunden ist."),
@@ -264,7 +264,7 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("firstLaunch.video.status_one", "1 Videogerät erkannt."),
             new KeyValuePair<string, string>("firstLaunch.video.status_many", "{0} Videogeräte erkannt."),
             new KeyValuePair<string, string>("firstLaunch.audio_in.title", "Capture Card Audio"),
-            new KeyValuePair<string, string>("firstLaunch.audio_in.subtitle", "Soll VGC das Audio deiner Capture Card automatisch erkennen oder möchtest du es manuell auswählen?"),
+            new KeyValuePair<string, string>("firstLaunch.audio_in.subtitle", "Soll RGC das Audio deiner Capture Card automatisch erkennen oder möchtest du es manuell auswählen?"),
             new KeyValuePair<string, string>("firstLaunch.audio_in.badge", "Capture Audio"),
             new KeyValuePair<string, string>("firstLaunch.audio_in.auto_button", "Automatisch (Empfohlen)"),
             new KeyValuePair<string, string>("firstLaunch.audio_in.manual_button", "Manuell wählen"),
@@ -272,20 +272,20 @@ public static class DefaultLanguageData
             new KeyValuePair<string, string>("firstLaunch.audio_in.auto_failed", "Kein passendes Audio für dieses Gerät erkannt. Bitte wähle es oben manuell aus (prüfe ggf. Windows-Mikrofon-Datenschutz & Aufnahmegeräte)."),
             new KeyValuePair<string, string>("firstLaunch.audio_in.manual_hint", "Wähle den Audio-Eingang deiner Capture Card aus (nicht dein Sprachmikrofon)."),
             new KeyValuePair<string, string>("firstLaunch.audio_out.title", "Audio-Ausgang wählen"),
-            new KeyValuePair<string, string>("firstLaunch.audio_out.subtitle", "Soll VGC den Windows-Standard-Audioausgang verwenden oder möchtest du ein eigenes Gerät wählen?"),
+            new KeyValuePair<string, string>("firstLaunch.audio_out.subtitle", "Soll RGC den Windows-Standard-Audioausgang verwenden oder möchtest du ein eigenes Gerät wählen?"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.badge", "Audio-Ausgang"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.default_button", "Systemstandard nutzen"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.custom_button", "Eigenes Gerät wählen"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.system_default", "Systemstandard"),
             new KeyValuePair<string, string>("firstLaunch.audio_out.using_default", "Verwende Windows-Standardausgang:\n<b>{0}</b>"),
-            new KeyValuePair<string, string>("firstLaunch.audio_out.custom_hint", "Wähle die Lautsprecher oder Kopfhörer aus, über die VGC den Spielton abspielen soll.")
+            new KeyValuePair<string, string>("firstLaunch.audio_out.custom_hint", "Wähle die Lautsprecher oder Kopfhörer aus, über die RGC den Spielton abspielen soll.")
         };
     }
 
     public static string BuildReadmeContent()
     {
         return
-@"VideoGameCapture (VGC) - Languages Folder
+@"Ricochet Game Capture (RGC) - Languages Folder
 =========================================
 
 How to add a custom language:
@@ -300,7 +300,7 @@ How to add a custom language:
 
 Note on built-in files (en.json, de.json):
 - Existing edits are preserved across updates.
-- When VGC adds new UI strings in future versions, only the missing new keys are appended automatically.
+- When RGC adds new UI strings in future versions, only the missing new keys are appended automatically.
 ";
     }
 }

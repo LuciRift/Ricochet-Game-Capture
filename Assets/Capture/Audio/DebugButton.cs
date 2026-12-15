@@ -1,11 +1,12 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class DebugButton : MonoBehaviour
 {
-    public VideoGameCaptureController vgc;
+    [FormerlySerializedAs("vgc")] public RicochetGameCaptureController rgc;
 
     public void OnButtonClick() //Where?
     {
-        vgc.audioPureFMOD.PrintFMODDebugInfo();
+        rgc.audioPureFMOD.PrintFMODDebugInfo();
     }
 }

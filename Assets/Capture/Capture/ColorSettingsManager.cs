@@ -77,22 +77,22 @@ public class ColorSettingsManager : MonoBehaviour
 
     public void OnBrightnessInputEndEdit(string rawInput)
     {
-        if (cccController == null || cccController.vgc == null) return;
-        float validatedValue = cccController.vgc.ValidateAndClamp(rawInput, -1f, 1.0f, 0.0f);
+        if (cccController == null || cccController.rgc == null) return;
+        float validatedValue = cccController.rgc.ValidateAndClamp(rawInput, -1f, 1.0f, 0.0f);
         SetBrightness(validatedValue);
     }
 
     public void OnSaturationInputEndEdit(string rawInput)
     {
-        if (cccController == null || cccController.vgc == null) return;
-        float validatedValue = cccController.vgc.ValidateAndClamp(rawInput, 0f, 2.0f, 1.0f);
+        if (cccController == null || cccController.rgc == null) return;
+        float validatedValue = cccController.rgc.ValidateAndClamp(rawInput, 0f, 2.0f, 1.0f);
         SetSaturation(validatedValue);
     }
 
     public void OnContrastInputEndEdit(string rawInput)
     {
-        if (cccController == null || cccController.vgc == null) return;
-        float validatedValue = cccController.vgc.ValidateAndClamp(rawInput, 0f, 2.0f, 1.0f);
+        if (cccController == null || cccController.rgc == null) return;
+        float validatedValue = cccController.rgc.ValidateAndClamp(rawInput, 0f, 2.0f, 1.0f);
         SetContrast(validatedValue);
     }
 

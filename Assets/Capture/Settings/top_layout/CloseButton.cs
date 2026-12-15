@@ -1,15 +1,16 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class CloseButton : MonoBehaviour
 {
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
     public OpenCaptureCardSettingsButton openCaptureCardSettingsButton;
 
     public void clickCloseButton()
     {
-        if (videoGameCaptureController != null)
+        if (ricochetGameCaptureController != null)
         {
-            videoGameCaptureController.openSettingsMenu();
+            ricochetGameCaptureController.openSettingsMenu();
         }
 
         if (openCaptureCardSettingsButton != null)

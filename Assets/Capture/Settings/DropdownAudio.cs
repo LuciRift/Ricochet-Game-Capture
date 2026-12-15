@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
@@ -9,7 +10,7 @@ public class DropdownAudio : MonoBehaviour
 {
     public TMPro.TMP_Dropdown captureCards;
 
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
 
     public List<string> microfone = new List<string>();
     // Start is called before the first frame update
@@ -35,6 +36,6 @@ public class DropdownAudio : MonoBehaviour
     public void HandleInputData(int val)
     {
         Debug.Log(microfone[val]);
-        videoGameCaptureController.startAudio.startSound(microfone[val]);
+        ricochetGameCaptureController.startAudio.startSound(microfone[val]);
     }
 }

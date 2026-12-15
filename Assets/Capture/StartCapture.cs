@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 /*
@@ -11,6 +12,9 @@ using UnityEngine.UI;
 public class StartCapture : MonoBehaviour
 {
     public WebCamTexture webCameraTexture;
+
+    /// <summary>Raised each time a new WebCamTexture is created for the active capture device.</summary>
+    public event System.Action<WebCamTexture> OnWebCamTextureCreated;
     public RawImage webCamImage;
     public CanvasScaler userCanvas;
 
@@ -25,7 +29,7 @@ public class StartCapture : MonoBehaviour
 
     public StartAudio startAudio;
     public AspectRatioDropdown aspectRatioDropdown;
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
 
     public TMP_Text captureCardDropdownLabel;
     public TMP_Text resolutionDropdownLabel;
@@ -65,7 +69,7 @@ public class StartCapture : MonoBehaviour
 
         if (!IsDeviceAvailable(name))
         {
-            Debug.LogWarning($"[VGC Capture] Capture card '{name}' not found among connected devices. Showing No Capture Card screen.");
+            Debug.LogWarning($"[RGC Capture] Capture card '{name}' not found among connected devices. Showing No Capture Card screen.");
             ReleaseWebCamTexture();
             if (noCaptureCardConnected != null)
             {
@@ -104,7 +108,9 @@ public class StartCapture : MonoBehaviour
             webCamImage.texture = webCameraTexture;
         }
 
-        Debug.Log($"[VGC Capture] Starting '{name}' at {webCameraTexture.requestedWidth}x{webCameraTexture.requestedHeight} @ {fpsToUse.ToString(CultureInfo.InvariantCulture)} FPS");
+        OnWebCamTextureCreated?.Invoke(webCameraTexture);
+
+        Debug.Log($"[RGC Capture] Starting '{name}' at {webCameraTexture.requestedWidth}x{webCameraTexture.requestedHeight} @ {fpsToUse.ToString(CultureInfo.InvariantCulture)} FPS");
 
         webCameraTexture.Play();
 
@@ -136,7 +142,7 @@ public class StartCapture : MonoBehaviour
 
             if (webCameraTexture.width > 16 && webCameraTexture.height > 16)
             {
-                Debug.Log($"[VGC Capture] Active stream negotiated: {webCameraTexture.width}x{webCameraTexture.height}");
+                Debug.Log($"[RGC Capture] Active stream negotiated: {webCameraTexture.width}x{webCameraTexture.height}");
                 _attemptedFallback1080p = false;
 
                 if (aspectRatioDropdown != null)
@@ -159,19 +165,19 @@ public class StartCapture : MonoBehaviour
             if (!_attemptedFallback1080p && (reqWidth > 1920 || reqHeight > 1080))
             {
                 _attemptedFallback1080p = true;
-                Debug.LogWarning($"[VGC Capture] '{deviceName}' returned no video signal at {reqWidth}x{reqHeight}. Automatically falling back to 1920x1080.");
+                Debug.LogWarning($"[RGC Capture] '{deviceName}' returned no video signal at {reqWidth}x{reqHeight}. Automatically falling back to 1920x1080.");
                 requestedWidth = 1920;
                 requestedHeight = 1080;
                 setCaptureCard(deviceName);
 
-                if (videoGameCaptureController != null)
+                if (ricochetGameCaptureController != null)
                 {
-                    videoGameCaptureController.SyncVideoUIControls();
+                    ricochetGameCaptureController.SyncVideoUIControls();
                 }
             }
             else
             {
-                Debug.LogWarning($"[VGC Capture] '{deviceName}' did not deliver video frames within 3 seconds (reported size: {webCameraTexture.width}x{webCameraTexture.height}).");
+                Debug.LogWarning($"[RGC Capture] '{deviceName}' did not deliver video frames within 3 seconds (reported size: {webCameraTexture.width}x{webCameraTexture.height}).");
             }
         }
     }

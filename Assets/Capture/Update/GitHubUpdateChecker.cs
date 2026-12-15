@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.Networking;
 
 [Serializable]
@@ -11,11 +12,11 @@ public class GitHubRelease
 
 public class GitHubUpdateChecker : MonoBehaviour
 {
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
 
     private readonly string currentVersion = "0.0.15";
-    public string githubUser = "ImmerNochNoah";
-    public string repoName = "VideoGameCapture";
+    public string githubUser = "LuciRift";
+    public string repoName = "Ricochet-Game-Capture";
 
     public string latestVersion;
     public GameObject updateBox;
@@ -24,11 +25,11 @@ public class GitHubUpdateChecker : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1f);
 
-        if (videoGameCaptureController == null ||
-            videoGameCaptureController.saveSystem == null ||
-            !videoGameCaptureController.saveSystem.getSetting().checkForUpdates)
+        if (ricochetGameCaptureController == null ||
+            ricochetGameCaptureController.saveSystem == null ||
+            !ricochetGameCaptureController.saveSystem.getSetting().checkForUpdates)
         {
-            Debug.Log("[VGC Update] Automatic update check is disabled.");
+            Debug.Log("[RGC Update] Automatic update check is disabled.");
             yield break;
         }
 
@@ -49,18 +50,18 @@ public class GitHubUpdateChecker : MonoBehaviour
 
                     if (IsNewer(latestVersion, currentVersion))
                     {
-                        Debug.Log($"[VGC Update] Update available! Current: {currentVersion}, Latest: {latestVersion}");
+                        Debug.Log($"[RGC Update] Update available! Current: {currentVersion}, Latest: {latestVersion}");
                         showUpdateBox(true);
                     }
                     else
                     {
-                        Debug.Log($"[VGC Update] Up to date ({currentVersion}).");
+                        Debug.Log($"[RGC Update] Up to date ({currentVersion}).");
                     }
                 }
             }
             else
             {
-                Debug.LogWarning("[VGC Update] Could not check for updates: " + webRequest.error);
+                Debug.LogWarning("[RGC Update] Could not check for updates: " + webRequest.error);
             }
         }
     }

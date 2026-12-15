@@ -212,7 +212,7 @@ public class AudioPureFMOD : MonoBehaviour
             // Recover automatically if Windows WASAPI / Linux audio dropped recording on Alt-Tab or device glitch
             if (coreSystem.isRecording(_recordDeviceIndex, out bool isRec) == FMOD.RESULT.OK && !isRec)
             {
-                Debug.LogWarning("[VGC Audio] Recording stopped unexpectedly (e.g. focus/driver reset). Recovering...");
+                Debug.LogWarning("[RGC Audio] Recording stopped unexpectedly (e.g. focus/driver reset). Recovering...");
                 if (coreSystem.recordStart(_recordDeviceIndex, _captureSound, true) != FMOD.RESULT.OK)
                 {
                     StopCapture();
@@ -243,7 +243,7 @@ public class AudioPureFMOD : MonoBehaviour
 
             if (distance < minSafeDistance || distance > maxSafeDistance)
             {
-                Debug.LogWarning($"[VGC Audio] Drift out of bounds ({distance} samples, target {idealDelay}). Performing clean resync.");
+                Debug.LogWarning($"[RGC Audio] Drift out of bounds ({distance} samples, target {idealDelay}). Performing clean resync.");
                 uint newPlayPos = (recordPos + bufferSamples - idealDelay) % bufferSamples;
                 _captureChannel.setPosition(newPlayPos, FMOD.TIMEUNIT.PCM);
                 _captureChannel.setFrequency(baseFrequency);

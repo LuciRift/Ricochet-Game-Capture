@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class Dropdown : MonoBehaviour
 {
     public TMP_Dropdown captureCards;
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
     public List<string> cards = new List<string>();
 
     private bool _initialized;
@@ -13,11 +14,11 @@ public class Dropdown : MonoBehaviour
     void Start()
     {
         EnsureInitialized();
-        if (videoGameCaptureController != null &&
-            videoGameCaptureController.startCapture != null &&
-            videoGameCaptureController.startCapture.webCameraTexture != null)
+        if (ricochetGameCaptureController != null &&
+            ricochetGameCaptureController.startCapture != null &&
+            ricochetGameCaptureController.startCapture.webCameraTexture != null)
         {
-            SyncSelection(videoGameCaptureController.startCapture.webCameraTexture.deviceName);
+            SyncSelection(ricochetGameCaptureController.startCapture.webCameraTexture.deviceName);
         }
     }
 
@@ -70,10 +71,10 @@ public class Dropdown : MonoBehaviour
         EnsureInitialized();
         if (val < 0 || val >= cards.Count) return;
 
-        Debug.Log($"[VGC Capture] Selected device: {cards[val]}");
-        if (videoGameCaptureController != null && videoGameCaptureController.startCapture != null)
+        Debug.Log($"[RGC Capture] Selected device: {cards[val]}");
+        if (ricochetGameCaptureController != null && ricochetGameCaptureController.startCapture != null)
         {
-            videoGameCaptureController.startCapture.setCaptureCard(cards[val]);
+            ricochetGameCaptureController.startCapture.setCaptureCard(cards[val]);
         }
     }
 }

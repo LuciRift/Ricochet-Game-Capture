@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /*
  * Legacy Unity Microphone fallback kept for scene serialization compatibility.
@@ -10,7 +11,7 @@ using UnityEngine;
 public class StartAudio : MonoBehaviour
 {
     public AudioSource audioSource;
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
     public string microfoneUsed;
     public TMP_Text dropdownLabel;
     public float audioDelayFormCaptureCard = 0.1f;
@@ -42,9 +43,9 @@ public class StartAudio : MonoBehaviour
         audioSource.loop = true;
         microfoneUsed = name;
 
-        if (videoGameCaptureController != null)
+        if (ricochetGameCaptureController != null)
         {
-            videoGameCaptureController.soundVolume = audioSource.volume;
+            ricochetGameCaptureController.soundVolume = audioSource.volume;
         }
 
         _waitCoroutine = StartCoroutine(PlayWhenReady(name));

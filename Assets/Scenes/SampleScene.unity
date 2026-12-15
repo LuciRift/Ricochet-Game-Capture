@@ -1324,7 +1324,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   audioSource: {fileID: 0}
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
   microfoneUsed: 
   dropdownLabel: {fileID: 1461907288}
   audioDelayFormCaptureCard: 0.1
@@ -1383,7 +1383,7 @@ MonoBehaviour:
   requestedWidth: 0
   startAudio: {fileID: 35646972}
   aspectRatioDropdown: {fileID: 2130456632}
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
   captureCardDropdownLabel: {fileID: 1480863999}
   resolutionDropdownLabel: {fileID: 493987403}
   fpsDropdownLabel: {fileID: 854166480}
@@ -3739,7 +3739,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6544b8bff60ba54e9e14677bd3aa4bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
 --- !u!114 &189417819
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7511,7 +7511,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cba7409a5c11f05419a891553fef1c87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioSettingsManager
-  vgcc: {fileID: 519420033}
+  rgcc: {fileID: 519420033}
   latencyInput: {fileID: 951608885}
   bufferInput: {fileID: 441209376}
   latencySlider: {fileID: 11733107}
@@ -12534,7 +12534,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b43e97e28d8d98d4ab80e91eb62af05c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  vgcc: {fileID: 519420033}
+  rgcc: {fileID: 519420033}
 --- !u!114 &519420035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12547,9 +12547,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1035851904eec5c49a7b20f7961e16c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GitHubUpdateChecker
-  videoGameCaptureController: {fileID: 519420033}
-  githubUser: ImmerNochNoah
-  repoName: VideoGameCapture
+  ricochetGameCaptureController: {fileID: 519420033}
+  githubUser: LuciRift
+  repoName: Ricochet-Game-Capture
   latestVersion: 
   updateBox: {fileID: 1288247358}
 --- !u!114 &519420037
@@ -13229,7 +13229,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b282242b5246ed4d83756bdc556dd4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DebugButton
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
 --- !u!1 &570882596
 GameObject:
   m_ObjectHideFlags: 0
@@ -14270,7 +14270,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90a94c74aa042474da8b5b733e53a282, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
 --- !u!1 &627080400
 GameObject:
   m_ObjectHideFlags: 0
@@ -19262,7 +19262,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   captureCards: {fileID: 878169418}
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
   cards: []
 --- !u!114 &878169418
 MonoBehaviour:
@@ -20336,7 +20336,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SampelRate
   dropdown: {fileID: 363373242}
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
 --- !u!114 &921968928
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23204,7 +23204,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropdownOutputSourcesFMOD
   outputSources: {fileID: 1075450971}
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
 --- !u!21 &1081268378
 Material:
   serializedVersion: 8
@@ -26135,7 +26135,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   volumeBar: {fileID: 998565716}
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
   screenAnimation: {fileID: 1197704225}
 --- !u!21 &1202194014
 Material:
@@ -27500,7 +27500,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b2f9c58a8d603c48a22e39c6920734b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
 --- !u!1 &1261480766
 GameObject:
   m_ObjectHideFlags: 0
@@ -34022,7 +34022,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94d0a95897d764749a2e63b2a91f6478, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TakeScreenshot
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
   screenshotFolderPath: 
 --- !u!114 &1499619491
 MonoBehaviour:
@@ -34036,7 +34036,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 031ab428a8139554fbdcfa745d9e9d34, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CcColorController
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
   lastRangeMode: 0
   lastBrightness: 0
   lastContrast: 0
@@ -38723,7 +38723,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropdownAudioFMOD
   captureCards: {fileID: 1716484836}
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
 --- !u!1 &1718679710
 GameObject:
   m_ObjectHideFlags: 0
@@ -40463,7 +40463,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: Setting the latency too low can cause audio distortion or crackling. If
     you experience any audio artifacts, please increase the latency and buffer size.
-    To apply these changes, click 'Sync Audio' or restart VGC.
+    To apply these changes, click 'Sync Audio' or restart RGC.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -42925,7 +42925,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 093f4a4f3e8b4c04a879cf4cc4814375, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
   openCaptureCardSettingsButton: {fileID: 654286702}
 --- !u!1 &1924010685
 GameObject:
@@ -43049,7 +43049,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropdownOutputTypeFMOD
   apiDropdown: {fileID: 1927632032}
-  vgc: {fileID: 519420033}
+  rgc: {fileID: 519420033}
 --- !u!114 &1927632030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44121,7 +44121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef670da0da30c5045bbf786ad7152fd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScreenshotButton
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
 --- !u!1 &1975707068
 GameObject:
   m_ObjectHideFlags: 0
@@ -45460,7 +45460,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce853dbee40e3f4e972f54052898865, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
 --- !u!114 &2045386698
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45955,7 +45955,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11eaf8afa3a1d8349aa5b64203611c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoGameCaptureController: {fileID: 519420033}
+  ricochetGameCaptureController: {fileID: 519420033}
 --- !u!114 &2052785025
 MonoBehaviour:
   m_ObjectHideFlags: 0

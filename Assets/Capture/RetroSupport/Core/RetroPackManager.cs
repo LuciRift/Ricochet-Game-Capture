@@ -29,7 +29,7 @@ public class RetroPackManager : MonoBehaviour
             return;
         }
 
-        string baseDir = VgcConfigPath.ResolveWritableApplicationPath();
+        string baseDir = RgcConfigPath.ResolveWritableApplicationPath();
         PacksFolderPath = Path.Combine(baseDir, RetroPacksFolderName);
 
         EnsureFolderAndDefaultPacks();
@@ -41,7 +41,7 @@ public class RetroPackManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(PacksFolderPath))
         {
-            string baseDir = VgcConfigPath.ResolveWritableApplicationPath();
+            string baseDir = RgcConfigPath.ResolveWritableApplicationPath();
             PacksFolderPath = Path.Combine(baseDir, RetroPacksFolderName);
         }
 
@@ -50,7 +50,7 @@ public class RetroPackManager : MonoBehaviour
             if (!Directory.Exists(PacksFolderPath))
             {
                 Directory.CreateDirectory(PacksFolderPath);
-                Debug.Log($"[VGC Retro] Created RetroPacks folder: {PacksFolderPath}");
+                Debug.Log($"[RGC Retro] Created RetroPacks folder: {PacksFolderPath}");
             }
 
             string readmePath = Path.Combine(PacksFolderPath, "README.txt");
@@ -62,7 +62,7 @@ public class RetroPackManager : MonoBehaviour
             SeedDefaultPack("Sony_Trinitron_CRT", new RetroPackPreset
             {
                 name = "Sony Trinitron CRT",
-                author = "VGC Built-In",
+                author = "RGC Built-In",
                 description = "Aperture-grille CRT with gentle curvature, warm scanlines and subtle halation.",
                 curvature = 0.26f,
                 cornerRadius = 0.025f,
@@ -80,7 +80,7 @@ public class RetroPackManager : MonoBehaviour
             SeedDefaultPack("90s_Composite_TV", new RetroPackPreset
             {
                 name = "90s Composite TV",
-                author = "VGC Built-In",
+                author = "RGC Built-In",
                 description = "Classic living-room CRT television over composite video with slot mask and chroma bleed.",
                 curvature = 0.42f,
                 cornerRadius = 0.045f,
@@ -98,7 +98,7 @@ public class RetroPackManager : MonoBehaviour
             SeedDefaultPack("Sharp_Pixel_Arcade", new RetroPackPreset
             {
                 name = "Sharp Pixel Arcade",
-                author = "VGC Built-In",
+                author = "RGC Built-In",
                 description = "Flat arcade monitor with crisp scanlines and shadow mask without heavy distortion.",
                 curvature = 0.0f,
                 cornerRadius = 0.0f,
@@ -118,7 +118,7 @@ public class RetroPackManager : MonoBehaviour
             SeedDefaultPack("VHS_Camcorder", new RetroPackPreset
             {
                 name = "VHS Camcorder",
-                author = "VGC Built-In",
+                author = "RGC Built-In",
                 description = "Analog VHS tape look with horizontal chroma smear, grain and soft RGB convergence.",
                 curvature = 0.08f,
                 cornerRadius = 0.0f,
@@ -135,7 +135,7 @@ public class RetroPackManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[VGC Retro] Failed to initialize RetroPacks folder: {ex.Message}");
+            Debug.LogError($"[RGC Retro] Failed to initialize RetroPacks folder: {ex.Message}");
         }
     }
 
@@ -143,7 +143,7 @@ public class RetroPackManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(PacksFolderPath))
         {
-            string baseDir = VgcConfigPath.ResolveWritableApplicationPath();
+            string baseDir = RgcConfigPath.ResolveWritableApplicationPath();
             PacksFolderPath = Path.Combine(baseDir, RetroPacksFolderName);
         }
 
@@ -179,7 +179,7 @@ public class RetroPackManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Retro] Error scanning RetroPacks subdirectories: {ex.Message}");
+            Debug.LogWarning($"[RGC Retro] Error scanning RetroPacks subdirectories: {ex.Message}");
         }
 
         // 2. Standalone JSON presets: RetroPacks/<PresetName>.json
@@ -197,13 +197,13 @@ public class RetroPackManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Retro] Error scanning standalone RetroPacks JSON files: {ex.Message}");
+            Debug.LogWarning($"[RGC Retro] Error scanning standalone RetroPacks JSON files: {ex.Message}");
         }
 
         discovered.Sort((a, b) => string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase));
         _packs.AddRange(discovered);
 
-        Debug.Log($"[VGC Retro] Loaded {discovered.Count} retro pack(s) from {PacksFolderPath}");
+        Debug.Log($"[RGC Retro] Loaded {discovered.Count} retro pack(s) from {PacksFolderPath}");
     }
 
     public RetroPackEntry FindPackById(string packId)
@@ -294,7 +294,7 @@ public class RetroPackManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Retro] Failed to open RetroPacks folder with explorer ({ex.Message}). Trying OpenURL fallback.");
+            Debug.LogWarning($"[RGC Retro] Failed to open RetroPacks folder with explorer ({ex.Message}). Trying OpenURL fallback.");
             Application.OpenURL("file://" + PacksFolderPath);
         }
     }
@@ -324,7 +324,7 @@ public class RetroPackManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Retro] Skipped invalid pack '{jsonPath}': {ex.Message}");
+            Debug.LogWarning($"[RGC Retro] Skipped invalid pack '{jsonPath}': {ex.Message}");
             return false;
         }
     }
@@ -339,13 +339,13 @@ public class RetroPackManager : MonoBehaviour
             // Prevent path traversal outside the pack directory
             if (!fullPath.StartsWith(normalizedBase, StringComparison.OrdinalIgnoreCase))
             {
-                Debug.LogWarning($"[VGC Retro] Rejected {label} path outside pack folder: '{relativeFile}'");
+                Debug.LogWarning($"[RGC Retro] Rejected {label} path outside pack folder: '{relativeFile}'");
                 return null;
             }
 
             if (!File.Exists(fullPath))
             {
-                Debug.LogWarning($"[VGC Retro] {label} file not found: '{fullPath}'");
+                Debug.LogWarning($"[RGC Retro] {label} file not found: '{fullPath}'");
                 return null;
             }
 
@@ -354,7 +354,7 @@ public class RetroPackManager : MonoBehaviour
             if (!tex.LoadImage(bytes, false))
             {
                 Destroy(tex);
-                Debug.LogWarning($"[VGC Retro] Failed to decode {label} PNG: '{fullPath}'");
+                Debug.LogWarning($"[RGC Retro] Failed to decode {label} PNG: '{fullPath}'");
                 return null;
             }
 
@@ -365,7 +365,7 @@ public class RetroPackManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Retro] Error loading {label} '{relativeFile}': {ex.Message}");
+            Debug.LogWarning($"[RGC Retro] Error loading {label} '{relativeFile}': {ex.Message}");
             return null;
         }
     }
@@ -396,7 +396,7 @@ public class RetroPackManager : MonoBehaviour
             var preset = new RetroPackPreset
             {
                 name = "GameBoy DMG LCD",
-                author = "VGC Built-In",
+                author = "RGC Built-In",
                 description = "Classic 4-shade olive-green DMG palette with handheld dot-matrix LCD pixel grid.",
                 curvature = 0.0f,
                 cornerRadius = 0.0f,
@@ -466,13 +466,13 @@ public class RetroPackManager : MonoBehaviour
     private static string BuildReadmeContent()
     {
         return
-@"VideoGameCapture (VGC) - RetroPacks Folder
+@"Ricochet Game Capture (RGC) - RetroPacks Folder
 ==========================================
 
 How to install a community Retro Pack:
 1. Drop a pack folder containing 'pack.json' (and optional 'lut.png' / 'bezel.png')
    OR drop a standalone '.json' preset file directly into this folder.
-2. In VGC, open Settings -> Retro Settings -> click 'Reload Packs'.
+2. In RGC, open Settings -> Retro Settings -> click 'Reload Packs'.
 3. Pick your new pack from the 'Retro Pack' dropdown!
 
 Optional PNG assets inside a pack folder:

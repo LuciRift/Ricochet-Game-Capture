@@ -1,13 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class SoundSyncButton : MonoBehaviour
 {
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
 
     public void onButtonClick()
     {
-        videoGameCaptureController.audioPureFMOD.RestartAudio();
+        ricochetGameCaptureController.audioPureFMOD.RestartAudio();
     }
 }

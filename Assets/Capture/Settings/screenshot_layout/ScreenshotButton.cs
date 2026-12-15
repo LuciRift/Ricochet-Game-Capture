@@ -1,13 +1,14 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class ScreenshotButton : MonoBehaviour
 {
 
-    public VideoGameCaptureController videoGameCaptureController;
+    [FormerlySerializedAs("videoGameCaptureController")] public RicochetGameCaptureController ricochetGameCaptureController;
 
     public void onButttonClick()
     {
-        videoGameCaptureController.screenshotManager.takeScreenshot();
+        ricochetGameCaptureController.screenshotManager.takeScreenshot();
     }
 
 }

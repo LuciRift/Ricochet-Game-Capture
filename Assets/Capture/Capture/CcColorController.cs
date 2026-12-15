@@ -1,10 +1,11 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // CcColorController = CaptureCardColorController
 public class CcColorController : MonoBehaviour
 {
-    public VideoGameCaptureController vgc;
+    [FormerlySerializedAs("vgc")] public RicochetGameCaptureController rgc;
     private Material captureMat;
     private bool _ownsMaterialInstance;
     private bool _hasExplicitValues;
@@ -40,19 +41,26 @@ public class CcColorController : MonoBehaviour
             return;
         }
 
-        if (vgc != null && vgc.startCapture != null && vgc.startCapture.webCamImage != null)
+        if (rgc != null && rgc.startCapture != null && rgc.startCapture.webCamImage != null)
         {
-            Material sourceMaterial = vgc.startCapture.webCamImage.material;
+            Material sourceMaterial = rgc.startCapture.webCamImage.material;
             if (sourceMaterial != null)
             {
                 captureMat = new Material(sourceMaterial)
                 {
-                    name = sourceMaterial.name + " (VGC Runtime)"
+                    name = sourceMaterial.name + " (RGC Runtime)"
                 };
-                vgc.startCapture.webCamImage.material = captureMat;
+                rgc.startCapture.webCamImage.material = captureMat;
                 _ownsMaterialInstance = true;
             }
         }
+    }
+
+    /// <summary>Returns this controller's runtime capture material, creating it if needed (null if the capture image isn't wired).</summary>
+    public Material GetOrCreateCaptureMaterial()
+    {
+        EnsureMaterialInstance();
+        return captureMat;
     }
 
     public void ApplyColorSettings(int rangeMode, float brightness, float contrast, float saturation)

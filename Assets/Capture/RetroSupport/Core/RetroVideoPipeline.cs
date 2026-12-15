@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Runtime GPU video pipeline for VGC Retro Support:
+/// Runtime GPU video pipeline for RGC Retro Support:
 /// - Applies Point/Bilinear FilterMode to WebCamTexture
 /// - Drives GPU Deinterlacing uniforms (Off, Blend, Bob 2x, Motion-Adaptive with lazy ping-pong RenderTextures)
 /// - Applies active RetroPack shader uniforms, optional 256x16 Color LUT, and optional PNG Bezel overlay.
@@ -112,14 +112,14 @@ public class RetroVideoPipeline : MonoBehaviour
         }
 
         ApplyDeinterlaceUniforms();
-        Debug.Log($"[VGC Retro] Deinterlace mode set to: {mode}");
+        Debug.Log($"[RGC Retro] Deinterlace mode set to: {mode}");
     }
 
     public void SetFieldOrderMode(FieldOrderMode mode)
     {
         CurrentFieldOrderMode = mode;
         ApplyDeinterlaceUniforms();
-        Debug.Log($"[VGC Retro] Field order set to: {mode}");
+        Debug.Log($"[RGC Retro] Field order set to: {mode}");
     }
 
     public void SetScalingFilterMode(ScalingFilterMode mode)
@@ -129,7 +129,7 @@ public class RetroVideoPipeline : MonoBehaviour
         {
             ApplyScalingFilterToTexture(startCapture.webCameraTexture);
         }
-        Debug.Log($"[VGC Retro] Scaling filter set to: {mode}");
+        Debug.Log($"[RGC Retro] Scaling filter set to: {mode}");
     }
 
     public void ApplyRetroPack(string packId)
@@ -160,7 +160,7 @@ public class RetroVideoPipeline : MonoBehaviour
             }
 
             UpdateBezelOverlay(null, 0f, false);
-            Debug.Log("[VGC Retro] Retro Pack disabled (None).");
+            Debug.Log("[RGC Retro] Retro Pack disabled (None).");
             return;
         }
 
@@ -200,7 +200,7 @@ public class RetroVideoPipeline : MonoBehaviour
         }
 
         UpdateBezelOverlay(_activeBezelTexture, Mathf.Clamp01(p.bezelOpacity), p.bezelPreserveAspect);
-        Debug.Log($"[VGC Retro] Applied Retro Pack: {entry.DisplayName} (LUT: {_activeLutTexture != null}, Bezel: {_activeBezelTexture != null})");
+        Debug.Log($"[RGC Retro] Applied Retro Pack: {entry.DisplayName} (LUT: {_activeLutTexture != null}, Bezel: {_activeBezelTexture != null})");
     }
 
     private void LateUpdate()
@@ -352,8 +352,8 @@ public class RetroVideoPipeline : MonoBehaviour
         _historyWidth = width;
         _historyHeight = height;
 
-        _historyRtA = CreateHistoryRT(width, height, "VGC_Deinterlace_HistoryA");
-        _historyRtB = CreateHistoryRT(width, height, "VGC_Deinterlace_HistoryB");
+        _historyRtA = CreateHistoryRT(width, height, "RGC_Deinterlace_HistoryA");
+        _historyRtB = CreateHistoryRT(width, height, "RGC_Deinterlace_HistoryB");
         _useRtAAsPrevious = true;
         _hasValidHistoryFrame = false;
     }

@@ -9,10 +9,10 @@ using UnityEngine.UI;
 
 /// <summary>
 /// One-click Unity Editor builder that populates Assets/Scenes/FirstLaunch.unity
-/// with the 3-step VGC First Launch Wizard matching SampleScene.unity's exact design tokens.
+/// with the 3-step RGC First Launch Wizard matching SampleScene.unity's exact design tokens.
 /// Clones the polished CaptureCardsMenu directly from SampleScene.unity so all dropdowns
 /// inherit the exact rounded corners, shadows, radio checkmarks, and scrollbar styling.
-/// Run via top menu: VGC -> Build FirstLaunch UI
+/// Run via top menu: RGC -> Build FirstLaunch UI
 /// </summary>
 public static class FirstLaunchSceneBuilder
 {
@@ -20,7 +20,7 @@ public static class FirstLaunchSceneBuilder
     private const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
     private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
-    // VGC Design System Palette (extracted from SampleScene.unity)
+    // RGC Design System Palette (extracted from SampleScene.unity)
     private static readonly Color AccentRed = new Color(1.000f, 0.271f, 0.333f, 1.0f);         // #FF4555
     private static readonly Color CardSurface = new Color(0.208f, 0.231f, 0.247f, 1.0f);       // #353B3F
     private static readonly Color BarSurface = new Color(0.255f, 0.271f, 0.282f, 1.0f);        // #414548
@@ -33,18 +33,18 @@ public static class FirstLaunchSceneBuilder
 
     private const float CardCornerRadius = 25f;
 
-    [MenuItem("VGC/Build FirstLaunch UI")]
+    [MenuItem("RGC/Build FirstLaunch UI")]
     public static void BuildFirstLaunchUI()
     {
         if (!System.IO.File.Exists(FirstLaunchScenePath))
         {
-            ShowDialogIfInteractive("VGC Builder", $"Scene not found at {FirstLaunchScenePath}.");
+            ShowDialogIfInteractive("RGC Builder", $"Scene not found at {FirstLaunchScenePath}.");
             return;
         }
 
         if (!System.IO.File.Exists(SampleScenePath))
         {
-            ShowDialogIfInteractive("VGC Builder", $"SampleScene not found at {SampleScenePath}.");
+            ShowDialogIfInteractive("RGC Builder", $"SampleScene not found at {SampleScenePath}.");
             return;
         }
 
@@ -56,7 +56,7 @@ public static class FirstLaunchSceneBuilder
             GameObject captureCardsTemplate = FindObjectInScene(sampleScene, "CaptureCardsMenu");
             if (captureCardsTemplate == null)
             {
-                ShowDialogIfInteractive("VGC Builder", "Could not find 'CaptureCardsMenu' in SampleScene.unity.");
+                ShowDialogIfInteractive("RGC Builder", "Could not find 'CaptureCardsMenu' in SampleScene.unity.");
                 return;
             }
 
@@ -97,7 +97,7 @@ public static class FirstLaunchSceneBuilder
 
             FirstLaunchController controller = canvasGo.AddComponent<FirstLaunchController>();
 
-            // 2. Full-Screen Dark Backdrop (uses VGC default "no signal" background image)
+            // 2. Full-Screen Dark Backdrop (uses RGC default "no signal" background image)
             GameObject backdrop = CreatePanel("Backdrop", canvasGo.transform, backdropSprite != null ? Color.white : BackdropBase);
             StretchFull(backdrop.GetComponent<RectTransform>());
             if (backdropSprite != null)
@@ -137,7 +137,7 @@ public static class FirstLaunchSceneBuilder
             headerRt.anchoredPosition = Vector2.zero;
             AddIndependentRoundedCorners(header, new Vector4(CardCornerRadius, CardCornerRadius, 0f, 0f));
 
-            TMP_Text brandTitle = CreateText("Title", header.transform, "VideoGameCapture Setup", font, 26f, FontStyles.Bold, TextWhite, TextAlignmentOptions.MidlineLeft);
+            TMP_Text brandTitle = CreateText("Title", header.transform, "Ricochet Game Capture Setup", font, 26f, FontStyles.Bold, TextWhite, TextAlignmentOptions.MidlineLeft);
             RectTransform brandRt = brandTitle.rectTransform;
             brandRt.anchorMin = new Vector2(0f, 0f);
             brandRt.anchorMax = new Vector2(0.6f, 1f);
@@ -319,7 +319,7 @@ public static class FirstLaunchSceneBuilder
 
             TMP_Text step2Headline = CreateCenteredText("Headline", step2.transform, "Capture Card Audio", font, 30f, FontStyles.Bold, TextWhite, 210f, 780f, 44f);
             AttachLocalizedText(step2Headline, "firstLaunch.audio_in.title", enableAutoSize: true, minSize: 22f);
-            TMP_Text step2Subtitle = CreateCenteredText("Subtitle", step2.transform, "Should VGC automatically detect your Capture Card's audio,\nor would you like to select it manually?", font, 18f, FontStyles.Normal, TextPrimary, 150f, 780f, 52f);
+            TMP_Text step2Subtitle = CreateCenteredText("Subtitle", step2.transform, "Should RGC automatically detect your Capture Card's audio,\nor would you like to select it manually?", font, 18f, FontStyles.Normal, TextPrimary, 150f, 780f, 52f);
             AttachLocalizedText(step2Subtitle, "firstLaunch.audio_in.subtitle", enableAutoSize: true, minSize: 13f);
 
             Button autoInBtn = CreateStyledButton("AutoDetectAudioButton", step2.transform, "Auto-Detect (Recommended)", font, AccentRed, TextWhite, 310f, 52f, out TMP_Text autoInLbl);
@@ -349,7 +349,7 @@ public static class FirstLaunchSceneBuilder
 
             TMP_Text step3Headline = CreateCenteredText("Headline", step3.transform, "Select Audio Output", font, 30f, FontStyles.Bold, TextWhite, 210f, 780f, 44f);
             AttachLocalizedText(step3Headline, "firstLaunch.audio_out.title", enableAutoSize: true, minSize: 22f);
-            TMP_Text step3Subtitle = CreateCenteredText("Subtitle", step3.transform, "Should VGC use your Windows default audio output,\nor would you like to choose a custom device?", font, 18f, FontStyles.Normal, TextPrimary, 150f, 780f, 52f);
+            TMP_Text step3Subtitle = CreateCenteredText("Subtitle", step3.transform, "Should RGC use your Windows default audio output,\nor would you like to choose a custom device?", font, 18f, FontStyles.Normal, TextPrimary, 150f, 780f, 52f);
             AttachLocalizedText(step3Subtitle, "firstLaunch.audio_out.subtitle", enableAutoSize: true, minSize: 13f);
 
             Button defaultOutBtn = CreateStyledButton("DefaultOutputButton", step3.transform, "Use System Default", font, AccentRed, TextWhite, 310f, 52f, out TMP_Text defaultOutLbl);
@@ -384,8 +384,8 @@ public static class FirstLaunchSceneBuilder
             EditorSceneManager.MarkSceneDirty(firstLaunchScene);
             EditorSceneManager.SaveScene(firstLaunchScene);
 
-            Debug.Log("[VGC Builder] Successfully built FirstLaunch 3-step UI using SampleScene's CaptureCardsMenu.");
-            ShowDialogIfInteractive("VGC Builder", "FirstLaunch 3-step UI has been rebuilt with SampleScene's CaptureCardsMenu and saved!");
+            Debug.Log("[RGC Builder] Successfully built FirstLaunch 3-step UI using SampleScene's CaptureCardsMenu.");
+            ShowDialogIfInteractive("RGC Builder", "FirstLaunch 3-step UI has been rebuilt with SampleScene's CaptureCardsMenu and saved!");
         }
         finally
         {

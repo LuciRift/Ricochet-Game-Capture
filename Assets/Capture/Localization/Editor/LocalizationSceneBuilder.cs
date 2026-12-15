@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// Idempotent Unity Editor utility that attaches LocalizedText components with the exact
 /// localization keys to all static TMP_Text elements in SampleScene.unity.
 /// Does NOT touch FirstLaunch.unity.
-/// Run via top menu: VGC -> Wire SampleScene Localization
+/// Run via top menu: RGC -> Wire SampleScene Localization
 /// </summary>
 public static class LocalizationSceneBuilder
 {
@@ -100,12 +100,12 @@ public static class LocalizationSceneBuilder
         new TextBinding("MiddleSettingsPopups/AutoUpdater/BottomLayer/RateText", "update.rate_hint", false)
     };
 
-    [MenuItem("VGC/Wire SampleScene Localization")]
+    [MenuItem("RGC/Wire SampleScene Localization")]
     public static void WireSampleSceneLocalization()
     {
         if (!System.IO.File.Exists(SampleScenePath))
         {
-            Debug.LogError($"[VGC Localization Builder] Scene not found at {SampleScenePath}");
+            Debug.LogError($"[RGC Localization Builder] Scene not found at {SampleScenePath}");
             return;
         }
 
@@ -113,7 +113,7 @@ public static class LocalizationSceneBuilder
         Transform rootPanel = FindTransformByPath(scene, RootPanelPath);
         if (rootPanel == null)
         {
-            Debug.LogError($"[VGC Localization Builder] Could not find '{RootPanelPath}' in SampleScene.unity.");
+            Debug.LogError($"[RGC Localization Builder] Could not find '{RootPanelPath}' in SampleScene.unity.");
             return;
         }
 
@@ -133,7 +133,7 @@ public static class LocalizationSceneBuilder
             TMP_Text tmp = target.GetComponent<TMP_Text>();
             if (tmp == null)
             {
-                Debug.LogWarning($"[VGC Localization Builder] Object '{binding.RelativePath}' has no TMP_Text component.");
+                Debug.LogWarning($"[RGC Localization Builder] Object '{binding.RelativePath}' has no TMP_Text component.");
                 continue;
             }
 
@@ -154,11 +154,11 @@ public static class LocalizationSceneBuilder
 
         if (missingPaths.Count > 0)
         {
-            Debug.LogWarning($"[VGC Localization Builder] Wired {wiredCount} TMP_Text objects. {missingPaths.Count} path(s) were not found:\n- " + string.Join("\n- ", missingPaths));
+            Debug.LogWarning($"[RGC Localization Builder] Wired {wiredCount} TMP_Text objects. {missingPaths.Count} path(s) were not found:\n- " + string.Join("\n- ", missingPaths));
         }
         else
         {
-            Debug.Log($"[VGC Localization Builder] Successfully wired all {wiredCount} TMP_Text objects in SampleScene.unity!");
+            Debug.Log($"[RGC Localization Builder] Successfully wired all {wiredCount} TMP_Text objects in SampleScene.unity!");
         }
     }
 

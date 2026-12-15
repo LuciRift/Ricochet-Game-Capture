@@ -8,7 +8,7 @@ using UnityEngine;
 using Debug = UnityEngine.Debug;
 
 /// <summary>
-/// Central runtime localization service for VideoGameCapture (VGC).
+/// Central runtime localization service for Ricochet Game Capture (RGC).
 /// - Automatically initializes before the first scene loads (works in both FirstLaunch and SampleScene).
 /// - Creates the `languages/` folder next to Settings.json and seeds/merges default `en.json`, `de.json`, and `README.txt`.
 /// - Discovers any additional community `*.json` language files placed in `languages/`.
@@ -74,7 +74,7 @@ public static class LocalizationManager
         _initialized = true;
         PopulateBuiltInEnglishFallback();
 
-        string baseDir = VgcConfigPath.ResolveWritableApplicationPath();
+        string baseDir = RgcConfigPath.ResolveWritableApplicationPath();
         LanguagesFolderPath = Path.Combine(baseDir, LanguagesFolderName);
 
         EnsureFolderAndDefaultLanguages();
@@ -87,7 +87,7 @@ public static class LocalizationManager
         }
 
         ApplyLanguageInternal(initialLanguage, notifyListeners: false, markExplicit: false);
-        Debug.Log($"[VGC Localization] Initialized with '{CurrentLanguageCode}' ({_availableLanguages.Count} language(s) in {LanguagesFolderPath}).");
+        Debug.Log($"[RGC Localization] Initialized with '{CurrentLanguageCode}' ({_availableLanguages.Count} language(s) in {LanguagesFolderPath}).");
     }
 
     /// <summary>
@@ -152,13 +152,13 @@ public static class LocalizationManager
         LanguageInfo target = FindLanguage(languageCode);
         if (target == null)
         {
-            Debug.LogWarning($"[VGC Localization] Language '{languageCode}' not found in {LanguagesFolderPath}. Keeping '{CurrentLanguageCode}'.");
+            Debug.LogWarning($"[RGC Localization] Language '{languageCode}' not found in {LanguagesFolderPath}. Keeping '{CurrentLanguageCode}'.");
             return false;
         }
 
         ApplyLanguageInternal(target.Code, notifyListeners: true, markExplicit: true);
 
-        if (persistIfSettingsExist && VgcConfigPath.SettingsFileExists())
+        if (persistIfSettingsExist && RgcConfigPath.SettingsFileExists())
         {
             SyncLanguageToActiveSaveSystem();
         }
@@ -210,7 +210,7 @@ public static class LocalizationManager
         }
         catch (FormatException ex)
         {
-            Debug.LogWarning($"[VGC Localization] Format error for key '{key}' in '{CurrentLanguageCode}': {ex.Message}");
+            Debug.LogWarning($"[RGC Localization] Format error for key '{key}' in '{CurrentLanguageCode}': {ex.Message}");
             if (_englishFallback.TryGetValue(key, out string englishTemplate))
             {
                 try
@@ -249,7 +249,7 @@ public static class LocalizationManager
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Localization] Failed to open languages folder with explorer ({ex.Message}). Trying OpenURL fallback.");
+            Debug.LogWarning($"[RGC Localization] Failed to open languages folder with explorer ({ex.Message}). Trying OpenURL fallback.");
             Application.OpenURL("file://" + LanguagesFolderPath);
         }
     }
@@ -268,7 +268,7 @@ public static class LocalizationManager
     {
         if (string.IsNullOrEmpty(LanguagesFolderPath))
         {
-            string baseDir = VgcConfigPath.ResolveWritableApplicationPath();
+            string baseDir = RgcConfigPath.ResolveWritableApplicationPath();
             LanguagesFolderPath = Path.Combine(baseDir, LanguagesFolderName);
         }
 
@@ -277,7 +277,7 @@ public static class LocalizationManager
             if (!Directory.Exists(LanguagesFolderPath))
             {
                 Directory.CreateDirectory(LanguagesFolderPath);
-                Debug.Log($"[VGC Localization] Created languages folder: {LanguagesFolderPath}");
+                Debug.Log($"[RGC Localization] Created languages folder: {LanguagesFolderPath}");
             }
 
             string readmePath = Path.Combine(LanguagesFolderPath, "README.txt");
@@ -291,7 +291,7 @@ public static class LocalizationManager
         }
         catch (Exception ex)
         {
-            Debug.LogError($"[VGC Localization] Failed to initialize languages folder: {ex.Message}");
+            Debug.LogError($"[RGC Localization] Failed to initialize languages folder: {ex.Message}");
         }
     }
 
@@ -330,12 +330,12 @@ public static class LocalizationManager
             {
                 string mergedJson = LanguageJsonUtility.SerializeOrdered(existing);
                 File.WriteAllText(path, mergedJson, new UTF8Encoding(false));
-                Debug.Log($"[VGC Localization] Merged missing default keys into {fileName}.");
+                Debug.Log($"[RGC Localization] Merged missing default keys into {fileName}.");
             }
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Localization] Could not merge '{fileName}' ({ex.Message}). Leaving user file untouched.");
+            Debug.LogWarning($"[RGC Localization] Could not merge '{fileName}' ({ex.Message}). Leaving user file untouched.");
         }
     }
 
@@ -361,7 +361,7 @@ public static class LocalizationManager
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[VGC Localization] Error scanning languages folder: {ex.Message}");
+                Debug.LogWarning($"[RGC Localization] Error scanning languages folder: {ex.Message}");
             }
         }
 
@@ -373,7 +373,7 @@ public static class LocalizationManager
                 Code = "en",
                 DisplayName = "English",
                 NativeName = "English",
-                Author = "VGC Built-In",
+                Author = "RGC Built-In",
                 FilePath = string.Empty
             });
             _availableLanguages.Add(new LanguageInfo
@@ -381,7 +381,7 @@ public static class LocalizationManager
                 Code = "de",
                 DisplayName = "German",
                 NativeName = "Deutsch",
-                Author = "VGC Built-In",
+                Author = "RGC Built-In",
                 FilePath = string.Empty
             });
         }
@@ -450,7 +450,7 @@ public static class LocalizationManager
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Localization] Skipped invalid language file '{filePath}': {ex.Message}");
+            Debug.LogWarning($"[RGC Localization] Skipped invalid language file '{filePath}': {ex.Message}");
             return false;
         }
     }
@@ -514,7 +514,7 @@ public static class LocalizationManager
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Localization] Failed to read '{filePath}': {ex.Message}");
+            Debug.LogWarning($"[RGC Localization] Failed to read '{filePath}': {ex.Message}");
         }
     }
 
@@ -522,7 +522,7 @@ public static class LocalizationManager
     {
         try
         {
-            string settingsPath = VgcConfigPath.GetSettingsFilePath();
+            string settingsPath = RgcConfigPath.GetSettingsFilePath();
             if (!File.Exists(settingsPath))
             {
                 return null;
@@ -534,7 +534,7 @@ public static class LocalizationManager
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Localization] Could not read saved language from Settings.json: {ex.Message}");
+            Debug.LogWarning($"[RGC Localization] Could not read saved language from Settings.json: {ex.Message}");
             return null;
         }
     }
@@ -543,10 +543,10 @@ public static class LocalizationManager
     {
         try
         {
-            SaveSystem saveSystem = UnityEngine.Object.FindFirstObjectByType<SaveSystem>(FindObjectsInactive.Include);
+            SaveSystem saveSystem = UnityEngine.Object.FindAnyObjectByType<SaveSystem>(FindObjectsInactive.Include);
             if (saveSystem != null && saveSystem.HasExistingSettingsFile)
             {
-                vgcSettings cfg = saveSystem.getSetting();
+                rgcSettings cfg = saveSystem.getSetting();
                 if (cfg != null)
                 {
                     cfg.language = CurrentLanguageCode;
@@ -555,7 +555,7 @@ public static class LocalizationManager
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VGC Localization] Could not sync language to SaveSystem: {ex.Message}");
+            Debug.LogWarning($"[RGC Localization] Could not sync language to SaveSystem: {ex.Message}");
         }
     }
 }
