@@ -25,23 +25,38 @@ Tags with a suffix such as `v0.2.0-beta.1` are published as pre-releases.
 
 ## One-time setup: Unity license secrets
 
-The cloud build needs a Unity license. Add these repository secrets
-(**Settings → Secrets and variables → Actions**) or with the GitHub CLI:
+The cloud build needs a Unity license. The workflow stops right away with a clear error if these are missing.
 
-| Secret | Value |
-|---|---|
-| `UNITY_EMAIL` | Your Unity account email |
-| `UNITY_PASSWORD` | Your Unity account password |
-| `UNITY_LICENSE` | Contents of your license file, `C:\ProgramData\Unity\Unity_lic.ulf` on Windows |
+**1. Create the license file (Unity Personal).** Unity Hub 3 does not create it on its own:
+open **Unity Hub → Preferences (gear) → Licenses → Add → Get a free personal license**.
+This writes `C:\ProgramData\Unity\Unity_lic.ulf`.
+
+**2. Add the secrets** (each `gh secret set NAME` prompts for the value, so it stays out of your shell history):
 
 ```powershell
-gh secret set UNITY_LICENSE < "C:\ProgramData\Unity\Unity_lic.ulf"
+Get-Content -Raw "C:\ProgramData\Unity\Unity_lic.ulf" | gh secret set UNITY_LICENSE
 gh secret set UNITY_EMAIL
 gh secret set UNITY_PASSWORD
 ```
 
-(`gh secret set NAME` without input prompts for the value, so it never lands in your shell history.)
-See <https://game-ci.com/docs/github/activation> for Unity Pro/Plus serial setups.
+Or add them under **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+|---|---|
+| `UNITY_LICENSE` | Contents of `Unity_lic.ulf` |
+| `UNITY_EMAIL` | Your Unity account email |
+| `UNITY_PASSWORD` | Your Unity account password |
+
+Unity Plus/Pro: use `UNITY_SERIAL` (your serial key) instead of `UNITY_LICENSE`.
+GameCI's guide: <https://github.com/game-ci/documentation/blob/main/docs/03-github/02-activation.mdx>.
+
+**3. Retry a failed release.** A tag runs the workflow file as it was at that commit, so after fixing
+things either push a new tag (`v0.1.1`), or move the existing one to the latest commit:
+
+```powershell
+git tag -f v0.1.0
+git push -f origin v0.1.0
+```
 
 ## Building the installer locally
 
