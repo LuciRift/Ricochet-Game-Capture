@@ -77,7 +77,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Stamp version ${{ needs.version.outputs.version }}
-        run: sed -i -E "s/^(  bundleVersion: ).*/\1${{ needs.version.outputs.version }}/" ProjectSettings/ProjectSettings.asset
+        run: |
+          sed -i -E "s/^(  bundleVersion: ).*/\1${{ needs.version.outputs.version }}/" ProjectSettings/ProjectSettings.asset
+          grep -n '^  bundleVersion:' ProjectSettings/ProjectSettings.asset
 
       - uses: actions/cache@v4
         with:
