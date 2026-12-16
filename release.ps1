@@ -5,7 +5,7 @@
 .DESCRIPTION
   1. Checks tools, git state and the tag
   2. Builds Windows + Linux players with your local Unity (version stamped in)
-  3. Packages the portable Windows zip and the Linux tar.gz
+  3. Packages the portable Windows zip, the Linux tar.gz and the Linux .deb
   4. Builds the Windows installer (Inno Setup)
   5. Commits the version bump, tags, pushes, and creates the GitHub Release with every file
 
@@ -74,7 +74,7 @@ if (-not (Test-Path (Join-Path $engines 'LinuxStandaloneSupport'))) {
 $Iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") |
   Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $Iscc) { Fail "Inno Setup 6 not found. Install it: winget install JRSoftware.InnoSetup" }
-if (-not (Get-Command py -ErrorAction SilentlyContinue)) { Fail "Python launcher 'py' not found (needed to package the Linux tarball)." }
+if (-not (Get-Command py -ErrorAction SilentlyContinue)) { Fail "Python launcher 'py' not found (needed to package the Linux tarball and .deb)." }
 
 if (-not $DryRun) {
   if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { Fail "GitHub CLI 'gh' not found." }
@@ -117,7 +117,7 @@ if (-not $SkipBuild) {
   Invoke-Native 'Packaging' {
     py -3 -I (Join-Path $Root 'Tools\package_release.py') --version $Version `
       --windows-dir (Join-Path $ReleaseDir 'Windows') --linux-dir (Join-Path $ReleaseDir 'Linux') `
-      --linux-exe $LinuxExe --out $Dist
+      --linux-exe $LinuxExe --branding-dir (Join-Path $Root 'Branding') --out $Dist
   }
 
   Step "Building the Windows installer"
@@ -131,7 +131,8 @@ Step "Verifying release files"
 $expected = @(
   "RicochetGameCapture-$Version-Windows-Setup.exe",
   "RicochetGameCapture-$Version-Windows-Portable.zip",
-  "RicochetGameCapture-$Version-Linux-x86_64.tar.gz")
+  "RicochetGameCapture-$Version-Linux-x86_64.tar.gz",
+  "RicochetGameCapture-$Version-Linux-amd64.deb")
 foreach ($name in $expected) {
   if (-not (Test-Path (Join-Path $Dist $name))) { Fail "Missing $name - not publishing a release without it." }
 }
