@@ -1,6 +1,7 @@
 # Releasing Ricochet Game Capture
 
-Releases are built on your own PC with `release.ps1` and published to GitHub Releases.
+Releases are built on your own PC and published to GitHub Releases: with `release.ps1` on Windows
+or `release.sh` on Linux. Both produce the same files.
 No secrets are stored anywhere: Unity uses your local license and GitHub uses your `gh` login.
 
 Every release contains:
@@ -42,7 +43,31 @@ Useful options:
 
 Versions with a suffix such as `0.2.0-beta.1` are published as pre-releases.
 
-## One-time setup
+## Publishing from Linux
+
+```bash
+./release.sh 0.1.1
+```
+
+It does the same steps as `release.ps1` and takes the same options, spelled `--dry-run`, `--draft`,
+`--force` and `--skip-build`. On Linux the .deb is built with the system's `dpkg-deb`, and the
+Windows installer is built by Inno Setup running under Wine.
+
+### One-time setup on Linux
+
+| Tool | How to get it |
+|---|---|
+| Unity Hub | [docs.unity3d.com/hub/manual/InstallHub.html#install-hub-linux](https://docs.unity3d.com/hub/manual/InstallHub.html#install-hub-linux) (apt repository), then sign in |
+| Unity 6000.7.0f1 + **Windows Build Support (Mono)** + **Linux Build Support (Mono)** | Unity Hub → Installs → Install Editor (Linux support may already be included) |
+| Wine | `sudo apt install wine` |
+| Inno Setup 6 | Download the installer from [jrsoftware.org/isdl.php](https://jrsoftware.org/isdl.php), then `wine innosetup-6.x.x.exe` |
+| GitHub CLI, logged in | `sudo apt install gh`, then `gh auth login` |
+| `dpkg-deb`, `python3` | Already on Debian/Ubuntu |
+
+If Unity or Inno Setup live somewhere else, set `RGC_UNITY` to the Unity binary or `RGC_ISCC` to `ISCC.exe`
+(and `WINEPREFIX` if you don't use `~/.wine`).
+
+## One-time setup (Windows)
 
 | Tool | How to get it |
 |---|---|
@@ -71,3 +96,6 @@ sudo apt install ./RicochetGameCapture-0.1.0-Linux-amd64.deb
 Installing a newer .deb upgrades in place. `sudo apt remove ricochet-game-capture` uninstalls it.
 Since `/opt` is read-only for users, the app keeps `Settings.json` in `~/.config/unity3d/LuciRift/Ricochet Game Capture/`.
 Pre-release versions such as `0.2.0-beta.1` get the package version `0.2.0~beta.1`, so they sort before `0.2.0`.
+
+`Tools/package_release.py` builds the .deb with `dpkg-deb` when it is installed (Linux) and otherwise
+writes it directly (Windows). `--deb-builder dpkg-deb|python` forces one or the other.

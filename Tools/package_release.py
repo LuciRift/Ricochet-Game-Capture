@@ -1,4 +1,4 @@
-"""Package Unity release builds for GitHub Releases (called by release.ps1).
+"""Package Unity release builds for GitHub Releases (called by release.ps1 and release.sh).
 
 Creates in --out:
   RicochetGameCapture-<version>-Windows-Portable.zip   (folder "Ricochet Game Capture")
@@ -6,14 +6,19 @@ Creates in --out:
   RicochetGameCapture-<version>-Linux-amd64.deb        (installs to /opt/ricochet-game-capture, adds a
                                                         menu entry and the `ricochet-game-capture` command)
 
-Written in Python because the archives must carry Unix permissions, which Windows tools drop,
-and because dpkg-deb is not available on Windows (a .deb is just an ar archive of two tarballs).
+Written in Python because the archives must carry Unix permissions, which Windows tools drop.
+On Linux the .deb is built with the system's dpkg-deb; on Windows, where there is none, it is
+written directly (a .deb is just an ar archive of two tarballs).
 """
 import argparse
+import hashlib
 import io
 import os
+import shutil
+import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import zipfile
 
@@ -121,19 +126,16 @@ def _ar_member(name, payload, mtime):
     return header + payload + (b"\n" if len(payload) % 2 else b"")
 
 
-def make_deb(src, dest, version, executable, branding):
-    mtime = int(os.environ.get("SOURCE_DATE_EPOCH", time.time()))
-    data = _TarBuilder("xz", mtime)
-    count = installed = 0
+def _deb_layout(src, executable, branding):
+    """Every file the package installs: (path inside the package, source file or bytes, mode)."""
+    files = []
     for full, rel in walk(src):
         name = rel.rsplit("/", 1)[-1]
         mode = 0o755 if name == executable or (name.endswith(".so") or ".so." in name) else 0o644
-        data.file(f"{DEB_INSTALL_DIR}/{rel}", full, mode)
-        installed += os.path.getsize(full)
-        count += 1
+        files.append((f"{DEB_INSTALL_DIR}/{rel}", full, mode))
 
     launcher = f'#!/bin/sh\nexec /{DEB_INSTALL_DIR}/{executable} "$@"\n'.encode()
-    data.data(f"usr/bin/{DEB_PACKAGE}", launcher, 0o755)
+    files.append((f"usr/bin/{DEB_PACKAGE}", launcher, 0o755))
     desktop = (
         "[Desktop Entry]\n"
         "Type=Application\n"
@@ -146,7 +148,7 @@ def make_deb(src, dest, version, executable, branding):
         "Categories=AudioVideo;Video;\n"
         "Keywords=capture;capture card;hdmi;console;stream;\n"
     ).encode()
-    data.data(f"usr/share/applications/{DEB_PACKAGE}.desktop", desktop)
+    files.append((f"usr/share/applications/{DEB_PACKAGE}.desktop", desktop, 0o644))
     icons = {
         "ricochet-logo.svg": f"usr/share/icons/hicolor/scalable/apps/{DEB_PACKAGE}.svg",
         "ricochet-logo-1024.png": f"usr/share/pixmaps/{DEB_PACKAGE}.png",
@@ -155,18 +157,19 @@ def make_deb(src, dest, version, executable, branding):
         full = os.path.join(branding, src_name)
         if not os.path.isfile(full):
             sys.exit(f"Icon not found: {full}")
-        data.file(path, full, 0o644)
-        installed += os.path.getsize(full)
-    data.data(f"usr/share/doc/{DEB_PACKAGE}/copyright",
-              f"Ricochet Game Capture\nSource: {DEB_HOMEPAGE}\n".encode())
-    data_tar = data.close()
+        files.append((path, full, 0o644))
+    files.append((f"usr/share/doc/{DEB_PACKAGE}/copyright",
+                  f"Ricochet Game Capture\nSource: {DEB_HOMEPAGE}\n".encode(), 0o644))
+    return files
 
-    control_text = (
+
+def _deb_control(version, installed_bytes):
+    return (
         f"Package: {DEB_PACKAGE}\n"
         f"Version: {deb_version(version)}\n"
         "Architecture: amd64\n"
         f"Maintainer: {DEB_MAINTAINER}\n"
-        f"Installed-Size: {(installed + 1023) // 1024}\n"
+        f"Installed-Size: {(installed_bytes + 1023) // 1024}\n"
         # Linked directly by the player and its plugins (UnityPlayer.so needs glibc 2.34), plus the
         # X11/GL libraries Unity loads at runtime. The Recommends are for audio output (FMOD) and for
         # window decorations on Wayland (libdecor-cairo.so).
@@ -180,8 +183,80 @@ def make_deb(src, dest, version, executable, branding):
         " Ricochet Game Capture shows the video and audio of a capture card\n"
         " (consoles, cameras, other PCs) in a window with minimal latency.\n"
     ).encode()
+
+
+def _read(source):
+    if isinstance(source, bytes):
+        return source
+    with open(source, "rb") as f:
+        return f.read()
+
+
+def _md5sums(files):
+    lines = []
+    for path, source, _ in files:
+        h = hashlib.md5()
+        if isinstance(source, bytes):
+            h.update(source)
+        else:
+            with open(source, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    h.update(chunk)
+        lines.append(f"{h.hexdigest()}  {path}\n")
+    return "".join(lines).encode()
+
+
+def _size(source):
+    return len(source) if isinstance(source, bytes) else os.path.getsize(source)
+
+
+def make_deb_dpkg(src, dest, version, executable, branding):
+    """Build the .deb with the system's dpkg-deb (Linux)."""
+    files = _deb_layout(src, executable, branding)
+    installed = sum(_size(s) for _, s, _ in files)
+    with tempfile.TemporaryDirectory(prefix="rgc-deb-") as root:
+        os.chmod(root, 0o755)
+        for path, source, mode in files:
+            target = os.path.join(root, *path.split("/"))
+            os.makedirs(os.path.dirname(target), mode=0o755, exist_ok=True)
+            if isinstance(source, bytes):
+                with open(target, "wb") as f:
+                    f.write(source)
+            else:
+                shutil.copyfile(source, target)
+            os.chmod(target, mode)
+        for dirpath, dirnames, _ in os.walk(root):
+            for d in dirnames:
+                os.chmod(os.path.join(dirpath, d), 0o755)
+        debian = os.path.join(root, "DEBIAN")
+        os.makedirs(debian, mode=0o755)
+        for name, payload in (("control", _deb_control(version, installed)), ("md5sums", _md5sums(files))):
+            with open(os.path.join(debian, name), "wb") as f:
+                f.write(payload)
+            os.chmod(os.path.join(debian, name), 0o644)
+        env = dict(os.environ)
+        env.setdefault("SOURCE_DATE_EPOCH", str(int(time.time())))
+        subprocess.run(["dpkg-deb", "--root-owner-group", "-Zxz", "-z9", "--build", root, dest],
+                       check=True, env=env, stdout=subprocess.DEVNULL)
+    return sum(1 for p, _, _ in files if p.startswith(DEB_INSTALL_DIR + "/"))
+
+
+def make_deb_python(src, dest, version, executable, branding):
+    """Build the .deb in pure Python (Windows has no dpkg-deb; a .deb is an ar archive of two tarballs)."""
+    mtime = int(os.environ.get("SOURCE_DATE_EPOCH", time.time()))
+    files = _deb_layout(src, executable, branding)
+    data = _TarBuilder("xz", mtime)
+    for path, source, mode in files:
+        if isinstance(source, bytes):
+            data.data(path, source, mode)
+        else:
+            data.file(path, source, mode)
+    data_tar = data.close()
+    installed = sum(_size(s) for _, s, _ in files)
+
     control = _TarBuilder("gz", mtime)
-    control.data("control", control_text)
+    control.data("control", _deb_control(version, installed))
+    control.data("md5sums", _md5sums(files))
     control_tar = control.close()
 
     with open(dest, "wb") as f:
@@ -189,7 +264,7 @@ def make_deb(src, dest, version, executable, branding):
         f.write(_ar_member("debian-binary", b"2.0\n", mtime))
         f.write(_ar_member("control.tar.gz", control_tar, mtime))
         f.write(_ar_member("data.tar.xz", data_tar, mtime))
-    return count
+    return sum(1 for p, _, _ in files if p.startswith(DEB_INSTALL_DIR + "/"))
 
 
 def main():
@@ -200,7 +275,14 @@ def main():
     p.add_argument("--linux-exe", required=True)
     p.add_argument("--branding-dir", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--deb-builder", choices=("auto", "dpkg-deb", "python"), default="auto",
+                   help="auto uses dpkg-deb when it is installed (Linux), else the built-in Python writer")
     a = p.parse_args()
+    builder = a.deb_builder
+    if builder == "auto":
+        builder = "dpkg-deb" if shutil.which("dpkg-deb") else "python"
+    elif builder == "dpkg-deb" and not shutil.which("dpkg-deb"):
+        sys.exit("dpkg-deb not found")
 
     for d in (a.windows_dir, a.linux_dir):
         if not os.path.isdir(d):
@@ -216,8 +298,9 @@ def main():
     n = make_tar(a.linux_dir, lin, "RicochetGameCapture", a.linux_exe)
     print(f"  {os.path.basename(lin)}  ({n} files)")
     deb = os.path.join(a.out, f"RicochetGameCapture-{a.version}-Linux-amd64.deb")
-    n = make_deb(a.linux_dir, deb, a.version, a.linux_exe, a.branding_dir)
-    print(f"  {os.path.basename(deb)}  ({n} files)")
+    make = make_deb_dpkg if builder == "dpkg-deb" else make_deb_python
+    n = make(a.linux_dir, deb, a.version, a.linux_exe, a.branding_dir)
+    print(f"  {os.path.basename(deb)}  ({n} files, built with {builder})")
 
 
 if __name__ == "__main__":
